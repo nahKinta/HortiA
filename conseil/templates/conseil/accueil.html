@@ -1,0 +1,470 @@
+{% extends "conseil/base.html" %}
+{% load static %}
+{% block title  %}
+    Accueil - conseil sur les produits locaux
+{% endblock  %}
+{% block content %}
+    <section class='hero-section'>
+        <div class='container py-4'>
+            <div class='row g-5'>
+                <div class='col-lg-6'>
+                    <h1 class='hero-title mt-3'>Vos produits locaux, <span>milles possibilités</span></h1>
+                    <p class='hero-description mt-3'>
+                        Des idées de recettes, des méthodes
+                        de conservation et des conseils pour mieux
+                        valoriser les fruits et légumes locaux.
+                    </p>
+                    <div class='hero-images mt-4'>
+                        <div class='hero-image hero-image-large'>
+                            <img src="{% static "conseil/images/aime2.jpg" %}" alt="fruit">
+                            <div class='hero-image-overlay'>
+                                <span>Fruits locaux</span>
+                            </div>
+                        </div>
+                        <div class='hero-image hero-image-large'>
+                            <img src="{% static "conseil/images/mangue.jpg" %}" alt="salade">
+                            <div class='hero-image-overlay'>
+                                <span>Recettes locales</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class='col-lg-6'>
+                    <section class="public-chat-card" id="question-publique" aria-labelledby="publicChatTitle">
+                        <div class="public-chat-header">
+                            <div class="public-chat-header-top">
+                                <span class="public-chat-brand">
+                                    <span class="public-chat-brand-icon">
+                                        <i class="bi bi-flower1"></i>
+                                    </span>
+                                </span>
+                                <span class="public-chat-free-badge">
+                                    <span class="public-chat-status-dot"></span>
+                                    Accès libre
+                                </span>
+                            </div>
+                            <div class="public-chat-title-area">
+                            </div>
+                            <div class="public-chat-header-decoration"
+                                aria-hidden="true">
+                                <i class="bi bi-chat-heart"></i>
+                            </div>
+                        </div>
+                        <div class="public-chat-body">
+                            <form method="post" class="public-chat-form" id="publicQuestionForm">
+                                {% csrf_token %}
+                                <div class="public-chat-field">
+                                    <label for="produit" class="public-chat-label">
+                                        <i class="bi bi-basket2"></i>
+                                        Quel produit vous intéresse ?
+                                    </label>
+                                    <div class="public-chat-select-wrap">
+                                        <select name="produit" id="produit" class="public-chat-select" required>
+                                            <option value="">Choisissez un fruit ou un légume</option>
+                                                {% for produit in produits %}
+                                                    <option value="{{ produit }}"
+                                                        {% if produit == produit_selectionne %}
+                                                            selected
+                                                        {% endif %}>
+                                                        {{ produit }}
+                                                    </option>
+                                                {% endfor %}
+                                        </select>
+                                        <i class="bi bi-chevron-down public-chat-select-arrow" aria-hidden="true"></i>
+                                    </div>
+                                </div>
+                                <div class="public-chat-field public-chat-question-field">
+                                    <div class="public-chat-question-heading">
+                                        <label for="publicQuestionInput" class="public-chat-label">
+                                            <i class="bi bi-pencil-square"></i>
+                                            Que souhaitez-vous découvrir ?
+                                        </label>
+                                    </div>
+                                    <textarea
+                                        name="question"
+                                        id="publicQuestionInput"
+                                        class="public-chat-textarea"
+                                        rows="2"
+                                        placeholder="Ex. : Comment transformer la mangue en une préparation que je peux conserver ?"
+                                        aria-describedby="publicQuestionHelp publicQuestionCounter"
+                                        required>
+                                        {{ question|default_if_none:"" }}
+                                    </textarea>
+                                    <div class="public-chat-textarea-footer">
+                                        <span id="publicQuestionCounter">0 caractère</span>
+                                    </div>
+                                </div>
+                                {% if erreur %}
+                                    <div class="public-chat-error" role="alert">
+                                        <i class="bi bi-exclamation-circle"></i>
+                                        <span>{{ erreur }}</span>
+                                    </div>
+                                {% endif %}
+                                <button type="submit" class="public-chat-submit" id="publicQuestionSubmit"> 
+                                    <span class="public-chat-submit-icon">
+                                        <i class="bi bi-chat-dots"></i>
+                                    </span>
+                                    <span class="public-chat-submit-text">
+                                        <strong>Demander un conseil</strong>
+                                    </span>
+                                </button>
+                            </form>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </section>
+    {% if resultat %}
+    <section class='container my-5'>
+        <div class='answer-card'>
+            <div class='answer-heading'>
+                <span>I</span>
+                <div>
+                    <h2>Votre conseil</h2>
+                    <p class='text-muted mb-0'>
+                        Produit: {{produit_selectionne}}
+                    </p>
+                </div>
+            </div>
+            <div class='answer-content'>
+                {{resultat.reponse|linebreaksbr}}
+            </div>
+            {% if resultat.conseils %}
+                <h3 class='h5 mt-4'>Conseils pratiques</h3>
+                <ul class='advice-list'>
+                    {% for conseil in resultat.conseils %}
+                        <li>{{conseil}}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+            {% if resultat.sources %}
+                <h3 class='h5 mt-4'>Sources documentaires</h3>
+                <ul>
+                    {% for source in resultat.sources  %}
+                        <li>{{source}}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+    </section>
+    {% endif %}
+    <section class='valorisation-section py-4' id='vavoriaation'>
+        <div class='container'>
+            <div class='text-center valorisation-header mb-5'>
+                <i class='bi bi-basket valorisation-badge'> le savoir faire des produits locaux</i>
+                <h2 class='valorisation-title mb-3'> des idées qui font <span>la difference</span></h2>
+                <p class='valorisation-description mb-3'>
+                    Découvrez comment nos fruits et légumes locaux peuvent
+                    être transformés, préparés et conservés pour une
+                    alimentation plus saine et plus savoureuse.
+                </p>
+            </div>
+            <div id='valorisationCarousel' class='carousel slide' data-bs-ride='false' data-bs-touch='true'>
+                <div class='carousel-inner'>
+                    {% comment %} groupe1 {% endcomment %}
+                    <div class='carousel-item active'>
+                        <div class='row g-4'>
+                            <div class='col-12 col-md-4'>
+                                <article class='valorisation-card'>
+                                    <div class='valorisation-image'>
+                                        <img src="{% static "conseil/images/carousel/confiture.jpg" %}" alt="transformation" loading='lazy'>
+                                        <span class='image-category'>Recettes</span>
+                                    </div>
+                                    <div class='valorisation-content'>
+                                        <h3>Transformation</h3>
+                                        <p>
+                                            confitures, jus, séchage, valorisez nos produits avec des recettes simples et savoureuses.
+                                        </p>
+                                    </div>
+                                </article>
+                            </div>
+                            <div class='col-12 col-md-4'>
+                                <article class='valorisation-card'>
+                                    <div class='valorisation-image'>
+                                        <img src="{% static "conseil/images/carousel/menu2.jpg" %}" alt="menu" loading='lazy'>
+                                        <span class='image-category'>Nutrition</span>
+                                    </div>
+                                    <div class='valorisation-content'>
+                                        <h3>Des menus équilibrés</h3>
+                                        <p>
+                                            Composez des menus variés,
+                                            savoureux et adaptés aux produits
+                                            locaux de saison.
+                                        </p>
+                                    </div>
+                                </article>
+                            </div>
+                            <div class='col-12 col-md-4'>
+                                <article class='valorisation-card'>
+                                    <div class='valorisation-image'>
+                                        <img src="{% static "conseil/images/carousel/sechage1.jpg" %}" alt="conservation" loading='lazy'>
+                                        <span class='image-category'>Conservation</span>
+                                    </div>
+                                    <div class='valorisation-content'>
+                                        <h3>Conserver autrement</h3>
+                                        <p>
+                                            Découvrez des méthodes adaptées
+                                            pour mieux conserver et valoriser
+                                            vos récoltes.
+                                        </p>
+                                    </div>
+                                </article>
+                            </div>
+                        </div>
+                    </div>
+                    {% comment %} groupe2 {% endcomment %}
+                    <div class='carousel-item'>
+                        <div class='row g-4'>
+                            <div class='col-12 col-md-4'>
+                                <article class='valorisation-card'>
+                                    <div class='valorisation-image'>
+                                        <img src="{% static "conseil/images/carousel/jus2.jpg" %}" alt="jus fruits locaux" loading='lazy'>
+                                        <span class='image-category'>Boissons</span>
+                                    </div>
+                                    <div class='valorisation-content'>
+                                        <h3>Des jus pleins de saveurs</h3>
+                                        <p>
+                                            Explorez des idées de boissons
+                                            préparées avec les fruits
+                                            disponibles localement.
+                                        </p>
+                                    </div>
+                                </article>
+                            </div>
+                            <div class='col-12 col-md-4'>
+                                <article class='valorisation-card'>
+                                    <div class='valorisation-image'>
+                                        <img src="{% static "conseil/images/carousel/transfor.jpg" %}" alt="salade fruits locaux" loading='lazy'>
+                                        <span class='image-category'>Cuisine</span>
+                                    </div>
+                                    <div class='valorisation-content'>
+                                        <h3>La créativité en cuisine</h3>
+                                        <p>
+                                            Donnez une nouvelle place aux
+                                            légumes frais dans vos plats
+                                            du quotidien.
+                                        </p>
+                                    </div>
+                                </article>
+                            </div>
+                            <div class='col-12 col-md-4'>
+                                <article class='valorisation-card'>
+                                    <div class='valorisation-image'>
+                                        <img src="{% static "conseil/images/carousel/sechage2.jpg" %}" alt="sechage" loading='lazy'>
+                                        <span class='image-category'>Transformation</span>
+                                    </div>
+                                    <div class='valorisation-content'>
+                                        <h3>Donner une seconde vie aux fruits</h3>
+                                        <p>
+                                            Découvrez comment diversifier
+                                            les usages des fruits grâce
+                                            à leur transformation.
+                                        </p>
+                                    </div>
+                                </article>
+                            </div>
+                        </div>
+                    </div>
+                    {% comment %} groupe 3 {% endcomment %}
+                    <div class='carousel-item'>
+                        <div class='row g-4'>
+                            <div class='col-12 col-md-4'>
+                                <article class='valorisation-card'>
+                                    <div class='valorisation-image'>
+                                        <img src="{% static "conseil/images/carousel/salade2.jpg" %}" alt="legumes" loading='lazy'>
+                                        <span class='image-category'>Produits locaux</span>
+                                    </div>
+                                    <div class='valorisation-content'>
+                                        <h3>Nos produits à l'honneur</h3>
+                                        <p>
+                                            Inspirez-vous des produits de
+                                            saison pour renouveler vos
+                                            préparations culinaires.
+                                        </p>
+                                    </div>
+                                </article>
+                            </div>
+                            <div class='col-12 col-md-4'>
+                                <article class='valorisation-card'>
+                                    <div class='valorisation-image'>
+                                        <img src="{% static "conseil/images/carousel/jus.jpg" %}" alt="jus" loading='lazy'>
+                                        <span class='image-category'>Savoir-faire</span>
+                                    </div>
+                                    <div class='valorisation-content'>
+                                        <h3>Des créations gourmandes</h3>
+                                        <p>
+                                            Transformez vos fruits en
+                                            préparations originales à
+                                            partager ou à commercialiser.
+                                        </p>
+                                    </div>
+                                </article>
+                            </div>
+                            <div class='col-12 col-md-4'>
+                                <article class='valorisation-card'>
+                                    <div class='valorisation-image'>
+                                        <img src="{% static "conseil/images/carousel/melange.jpg" %}" alt="fruits et legumes" loading='lazy'>
+                                        <span class='image-category'>Saison</span>
+                                    </div>
+                                    <div class='valorisation-content'>
+                                        <h3>Au rythme des saisons</h3>
+                                        <p>
+                                            Apprenez à tirer le meilleur
+                                            parti des produits disponibles
+                                            tout au long de l'année.
+                                        </p>
+                                    </div>
+                                </article>
+                            </div>             
+                        </div>
+                    </div>
+                </div>
+                {% comment %} navigation {% endcomment %}
+                <button class='carousel-control-prev valorisation-control'
+                type='button' data-bs-target='#valorisationCarousel' data-bs-slide='prev'
+                aria-label='photos precedentes'>
+                    <span class='carousel-control-prev-icon' aria-hidden='true'></span>
+                </button>
+                <button class='carousel-control-next valorisation-control'
+                type='button' data-bs-target='#valorisationCarousel' data-bs-slide='next'
+                aria-label='photos suivantes'>
+                    <span class='carousel-control-next-icon' aria-hidden='true'></span>
+                </button>
+                {% comment %} indicateurs des groupes {% endcomment %}
+                <div class='carousel-indicators valorisation-indicators'>
+                    <button type='button' data-bs-target='#valorisationCarousel'
+                    data-bs-slide-to='0' class='active' aria-current='true' aria-label='groupe 1'></button>
+                    <button type='button' data-bs-target='#valorisationCarousel'
+                    data-bs-slide-to='1' aria-label='groupe 2'></button>
+                    <button type='button' data-bs-target='#valorisationCarousel'
+                    data-bs-slide-to='2' aria-label='groupe 3'></button>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class='inscription-promo-section'>
+        <div class='container'>
+            <div class='inscription-promo'>
+                <div class='promo-text'>
+                    <i class='bi bi-leaf promo-eyebrow'>  Ensemble, valorisons nos produits locaux</i>
+                    <h2> et bien plus <span> encore!</span></h2>
+                    <p>
+                        Notre plateforme vous offre des conseils personnalisés selon votre profil
+                        et vos préférences.
+                    </p>
+                </div>
+                <div class='promo-visual'>
+                    <img src="{% static "conseil/images/carousel/melange2.jpg" %}" alt="produits locaux" loading='lazy'>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class='profile-section py-5' id='profils'>
+        <div class='container'>
+            <div class='profil-header text-center mb-5'>
+                <span class='section-eyebrow'>VOTRE EXPERIENCE, VOTRE PROFIL</span>
+                <h2 class='section-title mt-3'>et si nos produits locaux <span>vous inspiraient autrement?</span></h2>
+                <p class='profil-intro mx-auto mt-3'>
+                    que vous cuisiniez pour votre famille ou pour des
+                    centaines de clients, découvrez des conseils pensés
+                    pour vos besoins, vos objectifs et votre activité.
+                </p>
+            </div>
+            <div class='row g-4 profile-grid'>
+                <div class='col-12 col-sm-6 col-lg-3'>
+                    <a href="{% url "conseil:login" %}?profil=consommateur" class='profile-link'>
+                        <article class='profile-card profile-consommateur h-100 '>
+                            <div class='profile-card-top'>
+                                <span class='profile-icon' aria-hidden='true'> <i class='bi bi-basket2'></i></span>
+                                <span class='profile-number'>01</span>
+                            </div>
+                            <span class='profile-tag'>Au quotidien</span>
+                            <h3>Pour ma famille</h3>
+                            <p>
+                                Des idées gourmandes pour cuisiner les
+                                produits de saison, mieux les conserver
+                                et varier les repas des petits et des grands.
+                            </p>
+                            <div class='profile-discover'>
+                                <span>Découvrir mon univers</span>
+                                <span class='profile-arrow' aria-hidden='true'>
+                                    <i class='bi bi-arrow-up-right'></i>
+                                </span>
+                            </div>
+                        </article>
+                    </a>
+                </div>
+                <div class='col-12 col-sm-6 col-lg-3'>
+                    <a href="{% url "conseil:login" %}?profil=restaurant" class='profile-link'>
+                        <article class='profile-card profile-restaurant h-100 '>
+                            <div class='profile-card-top'>
+                                <span class='profile-icon' aria-hidden='true'> <i class='bi bi-fire'></i></span>
+                                <span class='profile-number'>02</span>
+                            </div>
+                            <span class='profile-tag'>Créativité culinaire</span>
+                            <h3>Pour mon restaurant</h3>
+                            <p>
+                                Imaginez des recettes originales, renouvelez
+                                vos menus et sublimez les produits locaux
+                                dans chaque assiette.
+                            </p>
+                            <div class='profile-discover'>
+                                <span>Réinventer mes menus</span>
+                                <span class='profile-arrow' aria-hidden='true'>
+                                    <i class='bi bi-arrow-up-right'></i>
+                                </span>
+                            </div>
+                        </article>
+                    </a>
+                </div>
+                <div class='col-12 col-sm-6 col-lg-3'>
+                    <a href="{% url "conseil:login" %}?profil=hotel" class='profile-link'>
+                        <article class='profile-card profile-restaurant h-100 '>
+                            <div class='profile-card-top'>
+                                <span class='profile-icon' aria-hidden='true'> <i class='bi bi-stars'></i></span>
+                                <span class='profile-number'>03</span>
+                            </div>
+                            <span class='profile-tag'>Expérience gastronomique</span>
+                            <h3>Pour mon hôtel</h3>
+                            <p>
+                                Enrichissez vos offres culinaires, valorisez
+                                les récoltes locales et créez des expériences
+                                qui marquent vos clients.
+                            </p>
+                            <div class='profile-discover'>
+                                <span>Enrichir mon offre</span>
+                                <span class='profile-arrow' aria-hidden='true'>
+                                    <i class='bi bi-arrow-up-right'></i>
+                                </span>
+                            </div>
+                        </article>
+                    </a>
+                </div>
+                <div class='col-12 col-sm-6 col-lg-3'>
+                    <a href="{% url "conseil:login" %}?profil=grossiste" class='profile-link'>
+                        <article class='profile-card profile-grossiste h-100 '>
+                            <div class='profile-card-top'>
+                                <span class='profile-icon' aria-hidden='true'> <i class='bi bi-box-seam'></i></span>
+                                <span class='profile-number'>04</span>
+                            </div>
+                            <span class='profile-tag'>Valeur et Conservation</span>
+                            <h3>Pour mon commerce</h3>
+                            <p>
+                                Explorez des pistes de conservation,
+                                de transformation et de valorisation
+                                pour mieux exploiter vos produits.
+                            </p>
+                            <div class='profile-discover'>
+                                <span>Enrichir mon offre</span>
+                                <span class='profile-arrow' aria-hidden='true'>
+                                    <i class='bi bi-arrow-up-right'></i>
+                                </span>
+                            </div>
+                        </article>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock  %}

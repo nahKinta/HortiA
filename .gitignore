@@ -1,0 +1,19 @@
+# environnement virtuel
+cpd/
+# fichiers python generés
+__pycache__/
+*.py[cod]
+Base de données locale
+db.sqlite3
+fichiers generes par les outils
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+# parametres de l'IDE
+.vscode/    
+# Mes fichiers de sauvegarde
+sauv.txt
+conseil.txt
+body.txt
+

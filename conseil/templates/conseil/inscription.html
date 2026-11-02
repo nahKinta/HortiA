@@ -1,0 +1,180 @@
+{% extends "conseil/base.html" %}
+{% load static %}
+{% block extra_css  %}
+    {{ block.super}}
+    <link rel="stylesheet" href="{% static "conseil/css/inscription.css" %}">
+{% endblock  %}
+{% block title  %}
+    Inscription
+{% endblock  %}
+{% block content %}
+<section class="registration-page">
+    <div class='container'>
+        <div class='registration-layout'>
+            <aside class="registration-showcase">
+                <a href="{% url 'conseil:accueil' %}"class="registration-brand">
+                    <span class="registration-brand-icon">
+                        <i class="bi bi-leaf"></i>
+                    </span>
+                    <span>advisor</span>
+                </a>
+                <div class="registration-showcase-content">
+                    <span class="registration-eyebrow">
+                        <i class="bi bi-stars"></i>
+                        VOTRE PROCHAINE DÉCOUVERTE COMMENCE ICI
+                    </span>
+                    <h1>
+                        Les bonnes idées
+                        <span>se cultivent ensemble</span>
+                    </h1>
+                    <div class="registration-benefits">
+                        <div class="registration-benefit">
+                            <span class="registration-benefit-icon">
+                                <i class="bi bi-journal-richtext"></i>
+                            </span>
+                            <div>
+                                <strong>Des idées à explorer</strong>
+                                <p>Recettes, transformation et conservation</p>
+                            </div>
+                        </div>
+                        <div class="registration-benefit">
+                            <span class="registration-benefit-icon">
+                                <i class="bi bi-person-heart"></i>
+                            </span>
+                            <div>
+                                <strong>Des conseils adaptés à vous</strong>
+                                <p>Un espace pensé pour votre profil et vos objectifs</p>
+                            </div>
+                        </div>
+                        <div class="registration-benefit">
+                            <span class="registration-benefit-icon">
+                                <i class="bi bi-basket2"></i>
+                            </span>
+                            <div>
+                                <strong>Le meilleur de nos produits</strong>
+                                <p>Découvrez de nouvelles façons de les valoriser.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="registration-showcase-footer">
+                    <i class="bi bi-flower1"></i>
+                    <span>Valorisons nos produits locaux, une idée à la fois</span>
+                </div>
+                <span class="registration-decoration registration-decoration-one"></span>
+                <span class="registration-decoration registration-decoration-two"></span>
+            </aside>
+            <main class="registration-form-panel">
+                <div class="registration-form-header">
+                    <span class="registration-form-eyebrow">
+                        BIENVENUE DANS L'UNIVERS ADVISOR
+                    </span>
+                    <h2>Créons votre espace.</h2>
+                </div>
+                <div class="registration-profile">
+                    <span class="registration-profile-icon">
+                        <i class="bi bi-person-badge"></i>
+                    </span>
+                    <div>
+                        <small>Vous créez un compte en tant que</small>
+                        <strong>{{ nom_profil }}</strong>
+                    </div>
+                    <i class="bi bi-check-circle-fill registration-profile-check"></i>
+                </div>
+                <form method="post" class="registration-form" id="registrationForm">
+                    {% csrf_token %}
+                    {% if form.non_field_errors  %}
+                        <div class="registration-form-errors" role="alert">
+                            <i class="bi bi-exclamation-circle"></i>
+                            <div>
+                                <strong>Vérifiez les informations saisies.</strong>
+                                {{ form.non_field_errors }}
+                            </div>
+                        </div>
+                    {% endif %}
+                    {% for field in form  %}
+                        {% if field.is_hidden %}
+                            {{field}}
+                        {% else %}
+                            <div class="registration-field{% if field.errors %} has-errors{% endif %}">
+                                <label for="{{ field.id_for_label }}"class="registration-label">
+                                    {{ field.label }}
+                                    {% if field.field.required %}
+                                        <span class="required-star"aria-hidden="true">*</span>
+                                    {% endif %}
+                                </label>
+                                {{field}}
+                                {% if field.errors %}
+                                    <div class="registration-field-errors" role="alert">
+                                        <i class="bi bi-exclamation-circle"></i>
+                                        <div>{{ field.errors }}</div>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                    <p class="registration-required-note">
+                        <span class="required-star">*</span>
+                        Les champs marqués d'un astérisque sont obligatoires.
+                    </p>
+                    <button type="submit" class="registration-submit">
+                        <span>Créer mon compte</span>
+                        <i class="bi bi-arrow-right"></i>
+                    </button>
+                    <p class="registration-security">
+                    </p>
+                </form>
+                <div class="registration-login">
+                    <span>Vous avez déjà un compte ?</span>
+                    <a href="{% url 'conseil:login' %}?profil={{ profil|default:''|urlencode }}">
+                        Se connecter
+                        <i class="bi bi-arrow-up-right"></i>
+                    </a>
+                </div>
+                <a href="{% url 'conseil:accueil' %}"
+                   class="registration-back">
+                    <i class="bi bi-arrow-left"></i>
+                    Retour à l'accueil
+                </a>
+            </main>
+        </div>
+    </div>
+</section>
+{% endblock  %}
+{% block javascript %}
+    {{ block.super }}
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const passwordFields = document.querySelectorAll(
+                ".registration-form input[type='password']");
+            passwordFields.forEach(function (input) {
+                const wrapper = document.createElement("div");
+                wrapper.className = "registration-password-wrap";
+                input.parentNode.insertBefore(wrapper, input);
+                wrapper.appendChild(input);
+                const toggle = document.createElement("button");
+                toggle.type = "button";
+                toggle.className = "registration-password-toggle";
+                toggle.setAttribute(
+                    "aria-label", "Afficher le mot de passe");
+                toggle.setAttribute("aria-pressed", "false");
+                toggle.innerHTML = '<i class="bi bi-eye"></i>';
+                wrapper.appendChild(toggle);
+                toggle.addEventListener("click", function () {
+                    const visible = input.type === "password";
+                    input.type = visible ? "text" : "password";
+                    toggle.innerHTML = visible ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+                    toggle.setAttribute(
+                        "aria-label",
+                        visible ? "Masquer le mot de passe" : "Afficher le mot de passe");
+                    toggle.setAttribute("aria-pressed", String(visible));
+                });
+            });
+        });
+    </script>
+{% endblock %}
+
+
+                        
+
+    

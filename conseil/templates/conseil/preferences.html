@@ -1,0 +1,243 @@
+{% extends "conseil/base.html" %}
+{% load static %}
+{% block extra_css %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'conseil/css/preference.css' %}">
+{% endblock %}
+{% block title %}
+    Mes preferences
+{% endblock  %}
+{% block content %}
+<section class="preferences-page">
+    <div class="container preferences-container">
+        <header class="preferences-hero">
+            <div class="preferences-hero-content">
+                <span class="preferences-eyebrow">
+                    <i class="bi bi-stars"></i>
+                    MON UNIVERS ADVISOR
+                </span>
+                <h1>
+                    Vos goûts,
+                    <span>vos envies, vos découvertes.</span>
+                </h1>
+                <p>
+                    Dites-nous ce qui vous intéresse. Ces informations
+                    aideront Advisor à mieux adapter ses conseils
+                    à vos besoins et à votre activité.
+                </p>
+
+                <div class="preferences-profile-badge">
+                    <i class="bi bi-person-check"></i>
+                    Votre profil :
+                    <strong>{{ profil.get_type_profil_display }}</strong>
+                </div>
+            </div>
+            <div class="preferences-hero-art" aria-hidden="true">
+                <div class="preferences-art-circle"></div>
+
+                <div class="preferences-art-main">
+                    <i class="bi bi-sliders"></i>
+                </div>
+                <span class="preferences-art-floating preferences-art-leaf">
+                    <i class="bi bi-leaf"></i>
+                </span>
+                <span class="preferences-art-floating preferences-art-star">
+                    <i class="bi bi-stars"></i>
+                </span>
+                <span class="preferences-art-dot"></span>
+            </div>
+        </header>
+        <div class="preferences-layout">
+            <main class="preferences-form-card">
+                <div class="preferences-form-heading">
+                    <div class="preferences-step-icon">
+                        <i class="bi bi-pencil-square"></i>
+                    </div>
+
+                    <div>
+                        <span class="preferences-section-label"></span>
+                        <h2>Ce qui vous inspire</h2>
+                        <p>
+                            Prenez quelques instants pour nous parler
+                            de vos préférences.
+                        </p>
+                    </div>
+                </div>
+                <form method="post" class="preferences-form">
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="preferences-errors" role="alert">
+                            <i class="bi bi-exclamation-circle"></i>
+                            <div>
+                                <strong>Quelques informations sont à vérifier.</strong>
+                                {{ form.non_field_errors }}
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    {% for field in form %}
+
+                        {% if field.is_hidden %}
+
+                            {{ field }}
+
+                        {% else %}
+
+                            <div class="preferences-field{% if field.errors %} has-errors{% endif %} preferences-field-{{ field.name }}">
+
+                                <label for="{{ field.id_for_label }}"
+                                       class="preferences-label">
+
+                                    <span>{{ field.label }}</span>
+
+                                    {% if field.field.required %}
+                                        <span class="preferences-required"
+                                              aria-hidden="true">*</span>
+                                    {% endif %}
+
+                                </label>
+
+                                {% if field.help_text %}
+                                    <div class="preferences-help">
+                                        {{ field.help_text }}
+                                    </div>
+                                {% endif %}
+
+                                {{ field }}
+
+                                {% if field.errors %}
+                                    <div class="preferences-field-errors"
+                                         role="alert">
+                                        <i class="bi bi-exclamation-circle"></i>
+                                        <div>{{ field.errors }}</div>
+                                    </div>
+                                {% endif %}
+
+                            </div>
+
+                        {% endif %}
+
+                    {% endfor %}
+
+
+                    <div class="preferences-form-footer">
+
+                        <p class="preferences-form-note">
+                            <i class="bi bi-info-circle"></i>
+                            Vous pourrez modifier vos préférences
+                            ultérieurement.
+                        </p>
+
+                        <div class="preferences-actions">
+                            <a href="{% url 'conseil:dashboard' %}"
+                               class="preferences-cancel">
+                                Annuler
+                            </a>
+
+                            <button type="submit"
+                                    class="preferences-save">
+                                <i class="bi bi-check2-circle"></i>
+                                Enregistrer mes préférences
+                            </button>
+                        </div>
+
+                    </div>
+
+                </form>
+
+            </main>
+
+
+            <!-- PANNEAU D'ACCOMPAGNEMENT -->
+            <aside class="preferences-guide">
+
+                <div class="guide-intro">
+                    <span class="guide-illustration">
+                        <i class="bi bi-flower1"></i>
+                    </span>
+
+                    <span class="guide-kicker">
+                        UN ESPACE QUI VOUS RESSEMBLE
+                    </span>
+
+                    <h2>Vos préférences font germer de bonnes idées.</h2>
+
+                    <p>
+                        Plus vos centres d'intérêt sont clairs, plus
+                        il est facile d'orienter les conseils vers
+                        les sujets qui vous intéressent.
+                    </p>
+                </div>
+
+
+                <div class="guide-benefits">
+
+                    <div class="guide-benefit">
+                        <span class="guide-benefit-icon">
+                            <i class="bi bi-basket2"></i>
+                        </span>
+
+                        <div>
+                            <strong>Vos produits favoris</strong>
+                            <p>
+                                Orientez vos explorations vers les
+                                fruits et légumes qui vous intéressent.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="guide-benefit">
+                        <span class="guide-benefit-icon">
+                            <i class="bi bi-lightbulb"></i>
+                        </span>
+
+                        <div>
+                            <strong>Vos sujets préférés</strong>
+                            <p>
+                                Mettez en avant les recettes,
+                                la conservation ou la transformation.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="guide-benefit">
+                        <span class="guide-benefit-icon">
+                            <i class="bi bi-bullseye"></i>
+                        </span>
+
+                        <div>
+                            <strong>Vos objectifs</strong>
+                            <p>
+                                Précisez ce que vous souhaitez
+                                apprendre ou améliorer.
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <div class="guide-tip">
+                    <i class="bi bi-stars"></i>
+                    <p>
+                        <strong>Un petit conseil</strong>
+                        <span>
+                            Choisissez les préférences qui correspondent
+                            réellement à vos besoins. Vous pourrez les
+                            faire évoluer au fil de vos découvertes.
+                        </span>
+                    </p>
+                </div>
+            </aside>
+        </div>
+        <footer class="preferences-footer">
+            <i class="bi bi-leaf"></i>
+            <span>
+                Advisor — Des conseils qui grandissent avec vos idées.
+            </span>
+        </footer>
+
+    </div>
+</section>
+{% endblock %}

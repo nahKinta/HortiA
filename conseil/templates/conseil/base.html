@@ -1,0 +1,159 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static "conseil/bootstrap/css/bootstrap.min.css" %}">
+    <link rel="stylesheet" href="{% static "conseil/bootstrap_icons/bootstrap-icons.css" %}">
+    <link rel="stylesheet" href="{% static "conseil/css/base.css" %}">
+    <link rel="stylesheet" href="{% static "conseil/css/style.css" %}">
+    {% block extra_css  %}
+    {% endblock  %}
+    <title>
+        {% block title %}
+            Advisor
+        {% endblock  %}
+    </title>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg advisor-navbar sticky-top">
+        <div class="container advisor-nav-container">
+            <a class="navbar-brand advisor-brand" href="{% url 'conseil:accueil' %}">
+                <span class="advisor-brand-mark">
+                    <i class="bi bi-flower1"></i>
+                </span>
+                <span class="advisor-brand-text">
+                    <strong>advisor</strong>
+                    <small>Le potentiel du local</small>
+                </span>
+            </a>
+            <button
+                class="navbar-toggler advisor-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarPrincipal"
+                aria-controls="navbarPrincipal"
+                aria-expanded="false"
+                aria-label="Ouvrir ou fermer le menu">
+                <span class="advisor-toggler-icon">
+                    <i class="bi bi-list"></i>
+                </span>
+            </button>
+            <div class="collapse navbar-collapse"
+                 id="navbarPrincipal">
+                <ul class="navbar-nav ms-auto advisor-nav-links">
+                    <li class="nav-item">
+                        <a class="nav-link advisor-nav-link"
+                           href="{% url 'conseil:accueil' %}">
+                            <i class="bi bi-house"></i>
+                            <span>Accueil</span>
+                        </a>
+                    </li>
+                    {% if user.is_authenticated %}
+                        <li class="nav-item">
+                            <a class="nav-link advisor-nav-link"
+                               href="{% url 'conseil:dashboard' %}">
+                                <i class="bi bi-grid"></i>
+                                <span>Mon espace</span>
+                            </a>
+                        </li>
+                        <li class="nav-item advisor-user-item">
+                            <span class="advisor-user-greeting">
+                                <span class="advisor-user-avatar">
+                                    <i class="bi bi-person"></i>
+                                </span>
+                                <span>
+                                    <strong>{{ user.first_name|default:user.username }}</strong>
+                                </span>
+                            </span>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link advisor-logout-link"
+                               href="{% url 'conseil:logout' %}">
+                                <i class="bi bi-box-arrow-right"></i>
+                                <span>Déconnexion</span>
+                            </a>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link advisor-login-link"
+                               href="{% url 'conseil:login' %}">
+                                <i class="bi bi-person"></i>
+                                <span>Connexion</span>
+                                <i class="bi bi-arrow-up-right"></i>
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main id="contenu-principal">
+        {% block content %}
+        {% endblock %}
+    </main>
+    {% block footer %}
+    <footer class="advisor-footer">
+        <div class="container">
+            <div class="advisor-footer-main">
+                <div class="advisor-footer-brand">
+                    <a href="{% url 'conseil:accueil' %}"
+                       class="advisor-footer-logo">
+                        <span class="advisor-footer-logo-icon">
+                            <i class="bi bi-flower1"></i>
+                        </span>
+                        <span>advisor</span>
+                    </a>
+                    <p>
+                        Des idées nouvelles, des produits locaux
+                        et mille façons de révéler leur potentiel.
+                    </p>
+                </div>
+
+                <div class="advisor-footer-message">
+                    <span class="footer-eyebrow">
+                        NOTRE INSPIRATION
+                    </span>
+                    <p>
+                        Chaque produit a une histoire.
+                        Ensemble, imaginons la suite.
+                    </p>
+                </div>
+                <div class="advisor-footer-navigation">
+                    <span class="footer-eyebrow">
+                        EXPLORER
+                    </span>
+                    <a href="{% url 'conseil:accueil' %}">
+                        Découvrir Advisor
+                    </a>
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'conseil:dashboard' %}">
+                            Mon espace personnel
+                        </a>
+                    {% else %}
+                        <a href="{% url 'conseil:login' %}">
+                            Accéder à mon espace
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="advisor-footer-bottom">
+                <span>
+                    <i class="bi bi-leaf"></i>
+                    Advisor — Cultivons les bonnes idées.
+                </span>
+                <a href="{% url 'conseil:accueil' %}">
+                    Retour à l'accueil
+                    <i class="bi bi-arrow-up-right"></i>
+                </a>
+            </div>
+        </div>
+    </footer>
+    {% endblock footer %}
+    <script src="{% static 'conseil/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+    {% block javascript %}
+    {% endblock %}
+</body>
+</html>

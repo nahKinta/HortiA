@@ -1,0 +1,316 @@
+{% extends "conseil/base.html" %}
+{% load static %}
+{% block extra_css  %}
+    {{ block.super}}
+    <link rel="stylesheet" href="{% static "conseil/css/conseil.css" %}">
+{% endblock  %}
+{% block title %}
+    Advisor Chat
+{% endblock  %}
+{% block content  %}
+<section class='advisor-chat-page'>
+    <div class='container advisor-chat-container'>
+        <header class='advisor-chat-header'>
+            <div>
+                <div class='advisor-heading-row'>
+                    <span class="advisor-heading-icon">
+                        <i class="bi bi-flower1"></i>
+                    </span>
+                    <div>
+                        <span class="advisor-eyebrow">
+                            VOTRE COMPAGNON HORTICOLE
+                        </span>
+                        <h1>Parlons de vos produits locaux.</h1>
+                    </div>
+                </div>
+                <p class="advisor-page-description"></p>
+            </div>
+            <div class="advisor-profile-pill">
+                <i class="bi bi-person-check"></i>
+                {{ profil.get_type_profil_display }}
+            </div>
+        </header>
+        <form method="post" id='conseilForm'>
+            {% csrf_token %}
+            <div class='advisor-workspace'>
+                <aside class="advisor-sidebar">
+                    <div class="sidebar-section">
+                        <span class="sidebar-kicker">
+                            ETAPE 01
+                        </span>
+                        <h2>Votre produit</h2>
+                        <p>
+                            Choisissez le produit sur lequel porte
+                            votre question.
+                        </p>
+                        <label for="produit" class="advisor-label">
+                            Produit horticole
+                        </label>
+                        <div class="advisor-select-wrap">
+                            <i class="bi bi-basket2"></i>
+                            <select name="produit" id="produit" class='advisor-select' required>
+                                <option value="">Choisir un produit</option>
+                                {% for produit in produits  %}
+                                    <option value="{{produit}}" {% if produit == produit_selectionne %}selected{% endif %}>
+                                        {{produit}}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class='sidebar-divider'></div>
+                    <div class="sidebar-section">
+                        <span class="sidebar-kicker">
+                            ETAPE 02
+                        </span>
+                        <h2>Besoin d'inspiration?</h2>
+                        <p>
+                            Sélectionnez une idée pour préparer
+                            votre prochaine question
+                        </p>
+                        <div class='prompt-suggestions'>
+                            <button type="button" class='prompt-chip' data-mode='conservation'>
+                                <span class="prompt-chip-icon">
+                                    <i class="bi bi-snow"></i>
+                                </span>
+                                <span>
+                                    <strong>Conservation</strong>
+                                    <small>Prolonger la fraicheur</small>
+                                </span>
+                                <i class="bi bi-plus-lg prompt-plus"></i>
+                            </button>
+                            <button type="button" class='prompt-chip' data-mode='recettes'>
+                                <span class="prompt-chip-icon">
+                                    <i class="bi bi-journal-richtext"></i>
+                                </span>
+                                <span>
+                                    <strong>Recettes</strong>
+                                    <small>Créer de nouveaux plats</small>
+                                </span>
+                                <i class="bi bi-plus-lg prompt-plus"></i>
+                            </button>
+                            <button type="button" class='prompt-chip' data-mode='transformation'>
+                                <span class="prompt-chip-icon">
+                                    <i class="bi bi-stars"></i>
+                                </span>
+                                <span>
+                                    <strong>Transformation</strong>
+                                    <small>Découvrir de nouveaux usages</small>
+                                </span>
+                                <i class="bi bi-plus-lg prompt-plus"></i>
+                            </button>
+                            <button type="button" class='prompt-chip' data-mode='pertes'>
+                                <span class="prompt-chip-icon">
+                                    <i class="bi bi-recycle"></i>
+                                </span>
+                                <span>
+                                    <strong>Réduire les pertes</strong>
+                                    <small>Mieux valoriser les récoltes</small>
+                                </span>
+                                <i class="bi bi-plus-lg prompt-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="advisor-sidebar-note">
+                        <i class="bi bi-lightbulb"></i>
+                        <p>
+                            <strong>Notre conseil</strong>
+                            <span>
+                                Précisez votre besoin pour obtenir
+                                une réponse plus pertinente.
+                            </span>
+                        </p>
+                    </div>
+                </aside>
+                <main class="advisor-chat-panel">
+                    <div class="chat-panel-header">
+                        <div class="chat-assistant-identity">
+                            <span class="chat-assistant-avatar">
+                                <i class="bi bi-flower1"></i>
+                            </span>
+                            <div>
+                                <h2>Advisor</h2>
+                                <span class="assistant-status">
+                                    <span class="assistant-status-dot"></span>
+                                    Conseiller horticole
+                                </span>
+                            </div>
+                        </div>
+                        <span class="chat-header-badge">
+                            <i class="bi bi-leaf"></i>
+                            Produits locaux
+                        </span>
+                    </div>
+                    <div class="chat-messages" id="chatMessages" aria-live="polite">
+                        {% if erreur_api %}
+                            <div class="chat-error" role="alert">
+                                <i class="bi bi-exclamation-triangle"></i>
+                                <div>
+                                    <strong>Une erreur est survenue</strong>
+                                    <p>{{ erreur_api }}</p>
+                                </div>
+                            </div>
+                        {% endif %}
+                        {% if resultat %}
+                            <div class="chat-message user-message">
+                                <span class="message-avatar">
+                                    <i class="bi bi-person"></i>
+                                </span>
+                                <div class="message-body">
+                                    <span class="message-author">
+                                        Votre question
+                                    </span>
+                                    <div class="user-message-bubble">
+                                        {{ question }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="chat-message assistant-message">
+                                <span class="message-avatar assistant-avatar">
+                                    <i class="bi bi-flower1"></i>
+                                </span>
+                                <div class="message-body">
+                                    <div class="assistant-message-heading">
+                                        <span class="message-author">
+                                            Advisor
+                                        </span>
+                                        <span class="response-label">
+                                            <i class="bi bi-check-circle"></i>
+                                            Réponse disponible
+                                        </span>
+                                    </div>
+                                    <div class="assistant-response">
+                                        {{ resultat.reponse|linebreaks }}
+                                    </div>
+                                    {% if resultat.conseils %}
+                                        <div class="advice-block">
+                                            <h3>
+                                                <i class="bi bi-stars"></i>
+                                                Quelques conseils pratiques
+                                            </h3>
+                                            <ul class="advice-list">
+                                                {% for conseil in resultat.conseils %}
+                                                    <li>
+                                                        <span class="advice-check">
+                                                            <i class="bi bi-check2"></i>
+                                                        </span>
+                                                        <span>{{ conseil }}</span>
+                                                    </li>
+                                                {% endfor %}
+                                            </ul>
+                                        </div>
+                                    {% endif %}
+                                    {% if resultat.sources %}
+                                        <details class="sources-details">
+                                            <summary>
+                                                <i class="bi bi-journal-bookmark"></i>
+                                                Sources utilisées
+                                                <i class="bi bi-chevron-down source-chevron"></i>
+                                            </summary>
+
+                                            <ul>
+                                                {% for source in resultat.sources %}
+                                                    <li>{{ source }}</li>
+                                                {% endfor %}
+                                            </ul>
+                                        </details>
+                                    {% endif %}
+                                    {% if resultat.fiabilite %}
+                                        <div class="reliability-note">
+                                            <i class="bi bi-info-circle"></i>
+                                            <span>
+                                                <strong>Fiabilité :</strong>
+                                                {{ resultat.fiabilite }}
+                                            </span>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% else %}
+                                <div class="chat-welcome">
+                                    <div class="welcome-illustration">
+                                        <span class="welcome-orbit orbit-one"></span>
+                                        <span class="welcome-orbit orbit-two"></span>
+                                        <span class="welcome-main-icon">
+                                            <i class="bi bi-chat-heart"></i>
+                                        </span>
+                                        <span class="welcome-floating-icon">
+                                            <i class="bi bi-leaf"></i>
+                                        </span>
+                                    </div>
+                                    <span class="welcome-greeting">
+                                        Bienvenue dans votre espace conseil
+                                    </span>
+
+                                    <h3>
+                                        Chaque produit cache
+                                        <span>une nouvelle possibilité</span>
+                                    </h3>
+                                    <p>
+                                        Choisissez un fruit ou un légume, puis posez votre question.
+                                        Nous commencerons par explorer les informations disponibles pour vous proposer des pistes utiles.
+                                    </p>
+                                    <div class="welcome-hints">
+                                        <span>
+                                            <i class="bi bi-check2-circle"></i>
+                                            Recettes
+                                        </span>
+                                        <span>
+                                            <i class="bi bi-check2-circle"></i>
+                                            Conservation
+                                        </span>
+                                        <span>
+                                            <i class="bi bi-check2-circle"></i>
+                                            Transformation
+                                        </span>
+                                    </div>
+                                </div>
+                        {% endif %}
+                    </div>
+                    <div class="chat-composer-area">
+                        <label for="question" class="composer-label">
+                            <i class="bi bi-pencil-square"></i>
+                            Votre question
+                        </label>
+                        <div class="chat-composer">
+                            <textarea name="question" id="question" rows="3" maxlength="2000"
+                                placeholder="Ex. : Comment conserver ce produit plus longtemps ?"
+                                aria-describedby="questionHelp" required>{{ question|default_if_none:"" }}
+                            </textarea>
+                            <div class="composer-toolbar">
+                                <span id="questionHelp" class="composer-hint">
+                                    <i class="bi bi-lightbulb"></i>
+                                    Une question précise aide à mieux vous orienter.
+                                </span>
+                                <span class="composer-counter">
+                                    <span id="questionCount">0</span>/2000
+                                </span>
+                            </div>
+                        </div>
+                        <div class="composer-bottom">
+                            <span class="composer-privacy">
+                                <i class="bi bi-shield-check"></i>
+                                Vos échanges restent dans votre espace de consultation.
+                            </span>
+                            <button type="submit" class="advisor-send-button" id="sendQuestion">
+                                <span>Demander un conseil</span>
+                                <i class="bi bi-arrow-up-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </form>
+        <div class="advisor-page-footer">
+            <a href="{% url 'conseil:dashboard' %}">
+                <i class="bi bi-arrow-left"></i>
+                dashboard
+            </a>
+            <span>
+                <i class="bi bi-flower1"></i>
+                Advisor · Cultivons les bonnes idées.
+            </span>
+        </div>
+    </div>
+</section>  
+{% endblock  %}
