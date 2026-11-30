@@ -26,5 +26,15 @@ class Consultation(models.Model):
     sources= models.JSONField(default=list, blank=True)
     fiabilite = models.CharField(max_length=100, blank=True)
     date_consultation = models.DateTimeField(auto_now_add=True)
+    produit = models.CharField(max_length=50, blank=True)
+    conversation = models.ForeignKey('Conversation', on_delete=models.CASCADE, null=True, blank=True, related_name='consultations')
     def __str__(self):
         return f'{self.profil.utilisateur.username} - {self.question[:50]}'
+    
+class Conversation(models.Model):
+    titre = models.CharField(max_length=200, default='Nouvelle conversation')
+    date_creation = models.DateTimeField(auto_now_add=True)
+    date_modification = models.DateTimeField(auto_now=True)
+    active = models.BooleanField(default=True)
+    def __str__(self):
+        return self.titre

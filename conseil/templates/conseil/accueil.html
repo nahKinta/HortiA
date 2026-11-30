@@ -14,18 +14,128 @@
                         de conservation et des conseils pour mieux
                         valoriser les fruits et légumes locaux.
                     </p>
-                    <div class='hero-images mt-4'>
-                        <div class='hero-image hero-image-large'>
-                            <img src="{% static "conseil/images/aime2.jpg" %}" alt="fruit">
-                            <div class='hero-image-overlay'>
-                                <span>Fruits locaux</span>
+                    <div id='valorisationCarousel' class='carousel slide valorisation-carousel' data-bs-ride='carousel' data-bs-interval='4500'>
+                        <div class='carousel-inner'>
+                            <div class='carousel-item active'>
+                                <div class='valorisation-slide'>
+                                    <img src="{% static "conseil/images/carousel/confiture.jpg" %}" alt="transformation">
+                                    <div class='valorisation-overlay'>
+                                        <span class='image-category'>Transformation</span>
+                                        <div class='valorisation-caption'>
+                                            <h3>Confitures, jus, séchage</h3>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class='carousel-item'>
+                                <div class='valorisation-slide'>
+                                    <img src="{% static "conseil/images/carousel/menu2.jpg" %}" alt="menu">
+                                    <div class='valorisation-overlay'>
+                                        <span class='image-category'>Nutrition</span>
+                                        <div class='valorisation-caption'>
+                                            <h3>Des menus riches en saveurs</h3>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class='carousel-item'>
+                                <div class='valorisation-slide'>
+                                    <img src="{% static "conseil/images/carousel/sechage1.jpg" %}" alt="sechage des produits locaux">
+                                    <div class='valorisation-overlay'>
+                                        <span class='image-category'>Conservation</span>
+                                        <div class='valorisation-caption'>
+                                            <h3>Conserver autrement</h3>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class='carousel-item'>
+                                <div class='valorisation-slide'>
+                                    <img src="{% static "conseil/images/carousel/jus2.jpg" %}" alt="jus fruits locaux">
+                                    <div class='valorisation-overlay'>
+                                        <span class='image-category'>Boissons</span>
+                                        <div class='valorisation-caption'>
+                                            <h3>Des jus naturels</h3>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class='carousel-item'>
+                                <div class='valorisation-slide'>
+                                    <img src="{% static "conseil/images/carousel/transfor.jpg" %}" alt="salade fruits locaux">
+                                    <div class='valorisation-overlay'>
+                                        <span class='image-category'>Cuisine</span>
+                                        <div class='valorisation-caption'>
+                                            <h3>La créativité en cuisine</h3>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class='carousel-item'>
+                                <div class='valorisation-slide'>
+                                    <img src="{% static "conseil/images/carousel/sechage2.jpg" %}" alt="sechage">
+                                    <div class='valorisation-overlay'>
+                                        <span class='image-category'>Transformation</span>
+                                        <div class='valorisation-caption'>
+                                            <h3>Donner une seconde vie aux fruits</h3>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class='carousel-item'>
+                                <div class='valorisation-slide'>
+                                    <img src="{% static "conseil/images/carousel/salade2.jpg" %}" alt="legumes">
+                                    <div class='valorisation-overlay'>
+                                        <span class='image-category'>Produits locaux</span>
+                                        <div class='valorisation-caption'>
+                                            <h3>Nos produits à l'honneur</h3>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class='carousel-item'>
+                                <div class='valorisation-slide'>
+                                    <img src="{% static "conseil/images/carousel/jus.jpg" %}" alt="jus">
+                                    <div class='valorisation-overlay'>
+                                        <span class='image-category'>Savoir-faire</span>
+                                        <div class='valorisation-caption'>
+                                            <h3>Des créations gourmandes</h3>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class='carousel-item'>
+                                <div class='valorisation-slide'>
+                                    <img src="{% static "conseil/images/carousel/melange.jpg" %}" alt="fruits et legumes">
+                                    <div class='valorisation-overlay'>
+                                        <span class='image-category'>Saison</span>
+                                        <div class='valorisation-caption'>
+                                            <h3>Au rythme des saisons</h3>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                        <div class='hero-image hero-image-large'>
-                            <img src="{% static "conseil/images/mangue.jpg" %}" alt="salade">
-                            <div class='hero-image-overlay'>
-                                <span>Recettes locales</span>
-                            </div>
+                        {% comment %} navigation {% endcomment %}
+                        <button class='carousel-control-prev valorisation-control'
+                            type='button' data-bs-target='#valorisationCarousel' data-bs-slide='prev'
+                            aria-label='image precedente'>
+                            <span class='carousel-control-prev-icon' aria-hidden='true'></span>
+                        </button>
+                        <button class='carousel-control-next valorisation-control'
+                            type='button' data-bs-target='#valorisationCarousel' data-bs-slide='next'
+                            aria-label='image suivante'>
+                            <span class='carousel-control-next-icon' aria-hidden='true'></span>
+                        </button>
+                        <div class='carousel-indicators valorisation-indicators'>
+                            {% for i in '012345678'%}
+                                <button type='button' data-bs-target='#valorisationCarousel' 
+                                    data-bs-slide-to='{{ forloop.counter0 }}'
+                                    class='{% if forloop.first %}active{% endif %}'
+                                    {% if forloop.first %}aria-current='true'{% endif %}
+                                    aria-label='image {{ forloop.counter }}'>
+                                </button>
+                            {% endfor %}
                         </div>
                     </div>
                 </div>
@@ -38,12 +148,6 @@
                                         <i class="bi bi-flower1"></i>
                                     </span>
                                 </span>
-                                <span class="public-chat-free-badge">
-                                    <span class="public-chat-status-dot"></span>
-                                    Accès libre
-                                </span>
-                            </div>
-                            <div class="public-chat-title-area">
                             </div>
                             <div class="public-chat-header-decoration"
                                 aria-hidden="true">
@@ -90,9 +194,6 @@
                                         required>
                                         {{ question|default_if_none:"" }}
                                     </textarea>
-                                    <div class="public-chat-textarea-footer">
-                                        <span id="publicQuestionCounter">0 caractère</span>
-                                    </div>
                                 </div>
                                 {% if erreur %}
                                     <div class="public-chat-error" role="alert">
@@ -101,13 +202,36 @@
                                     </div>
                                 {% endif %}
                                 <button type="submit" class="public-chat-submit" id="publicQuestionSubmit"> 
-                                    <span class="public-chat-submit-icon">
-                                        <i class="bi bi-chat-dots"></i>
+                                    <span class="public-chat-submit-icon" id="submitIcon">
+                                        <i class="bi bi-send-fill"></i>
                                     </span>
-                                    <span class="public-chat-submit-text">
+                                    <span class="public-chat-submit-text" id ="submitText">
                                         <strong>Demander un conseil</strong>
                                     </span>
+                                    <span class="public-chat-submit-arrow">
+                                    </span>
                                 </button>
+                                <div class="public-loading" id="publicLoading" role="status"
+                                    aria-live ="polite" aria-atomic="true" hidden>
+                                    <div class="public-loading-animation">
+                                        <span class="loading-orbit loading-orbit-one"></span>
+                                        <span class="loading-orbit loading-orbit-two"></span>
+                                        <span class="loading-center">
+                                            <i class="bi bi-flower1"></i>
+                                        </span>
+                                    </div>
+                                    <div class="public-loading-content">
+                                        <p class="public-loading-title">Votre conseil...</p>
+                                        <p class="public-loading-message" id="loadingMessage">
+                                            Nous explorons les meilleurs informations pour vous
+                                        </p>
+                                        <div class="public-loading-dots" aria-hidden="true">
+                                            <span></span>
+                                            <span></span>
+                                            <span></span>
+                                        </div>
+                                    </div>
+                                </div>
                             </form>
                         </div>
                     </section>
@@ -116,10 +240,12 @@
         </div>
     </section>
     {% if resultat %}
-    <section class='container my-5'>
+    <section class='container my-5 public-result-section'>
         <div class='answer-card'>
             <div class='answer-heading'>
-                <span>I</span>
+                <span class="answer-heading-icon">
+                    <i class="bi bi-flower1"></i>
+                </span>
                 <div>
                     <h2>Votre conseil</h2>
                     <p class='text-muted mb-0'>
@@ -131,239 +257,35 @@
                 {{resultat.reponse|linebreaksbr}}
             </div>
             {% if resultat.conseils %}
-                <h3 class='h5 mt-4'>Conseils pratiques</h3>
-                <ul class='advice-list'>
-                    {% for conseil in resultat.conseils %}
-                        <li>{{conseil}}</li>
-                    {% endfor %}
-                </ul>
+                <div class="answer-extra">
+                    <h3 class='h5'>
+                        <i class="bi bi-lightbulb"></i>Conseils pratiques
+                    </h3>
+                    <ul class='advice-list'>
+                        {% for conseil in resultat.conseils %}
+                            <li>{{conseil}}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
             {% endif %}
             {% if resultat.sources %}
-                <h3 class='h5 mt-4'>Sources documentaires</h3>
-                <ul>
-                    {% for source in resultat.sources  %}
-                        <li>{{source}}</li>
-                    {% endfor %}
-                </ul>
+                <div class="answer-extra">
+                    <h3 class='h5'>
+                        <i class="bi bi-journal-text"></i>Sources documentaires
+                    </h3>
+                    <ul>
+                        {% for source in resultat.sources  %}
+                            <li>{{source}}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
             {% endif %}
         </div>
     </section>
     {% endif %}
-    <section class='valorisation-section py-4' id='vavoriaation'>
-        <div class='container'>
-            <div class='text-center valorisation-header mb-5'>
-                <i class='bi bi-basket valorisation-badge'> le savoir faire des produits locaux</i>
-                <h2 class='valorisation-title mb-3'> des idées qui font <span>la difference</span></h2>
-                <p class='valorisation-description mb-3'>
-                    Découvrez comment nos fruits et légumes locaux peuvent
-                    être transformés, préparés et conservés pour une
-                    alimentation plus saine et plus savoureuse.
-                </p>
-            </div>
-            <div id='valorisationCarousel' class='carousel slide' data-bs-ride='false' data-bs-touch='true'>
-                <div class='carousel-inner'>
-                    {% comment %} groupe1 {% endcomment %}
-                    <div class='carousel-item active'>
-                        <div class='row g-4'>
-                            <div class='col-12 col-md-4'>
-                                <article class='valorisation-card'>
-                                    <div class='valorisation-image'>
-                                        <img src="{% static "conseil/images/carousel/confiture.jpg" %}" alt="transformation" loading='lazy'>
-                                        <span class='image-category'>Recettes</span>
-                                    </div>
-                                    <div class='valorisation-content'>
-                                        <h3>Transformation</h3>
-                                        <p>
-                                            confitures, jus, séchage, valorisez nos produits avec des recettes simples et savoureuses.
-                                        </p>
-                                    </div>
-                                </article>
-                            </div>
-                            <div class='col-12 col-md-4'>
-                                <article class='valorisation-card'>
-                                    <div class='valorisation-image'>
-                                        <img src="{% static "conseil/images/carousel/menu2.jpg" %}" alt="menu" loading='lazy'>
-                                        <span class='image-category'>Nutrition</span>
-                                    </div>
-                                    <div class='valorisation-content'>
-                                        <h3>Des menus équilibrés</h3>
-                                        <p>
-                                            Composez des menus variés,
-                                            savoureux et adaptés aux produits
-                                            locaux de saison.
-                                        </p>
-                                    </div>
-                                </article>
-                            </div>
-                            <div class='col-12 col-md-4'>
-                                <article class='valorisation-card'>
-                                    <div class='valorisation-image'>
-                                        <img src="{% static "conseil/images/carousel/sechage1.jpg" %}" alt="conservation" loading='lazy'>
-                                        <span class='image-category'>Conservation</span>
-                                    </div>
-                                    <div class='valorisation-content'>
-                                        <h3>Conserver autrement</h3>
-                                        <p>
-                                            Découvrez des méthodes adaptées
-                                            pour mieux conserver et valoriser
-                                            vos récoltes.
-                                        </p>
-                                    </div>
-                                </article>
-                            </div>
-                        </div>
-                    </div>
-                    {% comment %} groupe2 {% endcomment %}
-                    <div class='carousel-item'>
-                        <div class='row g-4'>
-                            <div class='col-12 col-md-4'>
-                                <article class='valorisation-card'>
-                                    <div class='valorisation-image'>
-                                        <img src="{% static "conseil/images/carousel/jus2.jpg" %}" alt="jus fruits locaux" loading='lazy'>
-                                        <span class='image-category'>Boissons</span>
-                                    </div>
-                                    <div class='valorisation-content'>
-                                        <h3>Des jus pleins de saveurs</h3>
-                                        <p>
-                                            Explorez des idées de boissons
-                                            préparées avec les fruits
-                                            disponibles localement.
-                                        </p>
-                                    </div>
-                                </article>
-                            </div>
-                            <div class='col-12 col-md-4'>
-                                <article class='valorisation-card'>
-                                    <div class='valorisation-image'>
-                                        <img src="{% static "conseil/images/carousel/transfor.jpg" %}" alt="salade fruits locaux" loading='lazy'>
-                                        <span class='image-category'>Cuisine</span>
-                                    </div>
-                                    <div class='valorisation-content'>
-                                        <h3>La créativité en cuisine</h3>
-                                        <p>
-                                            Donnez une nouvelle place aux
-                                            légumes frais dans vos plats
-                                            du quotidien.
-                                        </p>
-                                    </div>
-                                </article>
-                            </div>
-                            <div class='col-12 col-md-4'>
-                                <article class='valorisation-card'>
-                                    <div class='valorisation-image'>
-                                        <img src="{% static "conseil/images/carousel/sechage2.jpg" %}" alt="sechage" loading='lazy'>
-                                        <span class='image-category'>Transformation</span>
-                                    </div>
-                                    <div class='valorisation-content'>
-                                        <h3>Donner une seconde vie aux fruits</h3>
-                                        <p>
-                                            Découvrez comment diversifier
-                                            les usages des fruits grâce
-                                            à leur transformation.
-                                        </p>
-                                    </div>
-                                </article>
-                            </div>
-                        </div>
-                    </div>
-                    {% comment %} groupe 3 {% endcomment %}
-                    <div class='carousel-item'>
-                        <div class='row g-4'>
-                            <div class='col-12 col-md-4'>
-                                <article class='valorisation-card'>
-                                    <div class='valorisation-image'>
-                                        <img src="{% static "conseil/images/carousel/salade2.jpg" %}" alt="legumes" loading='lazy'>
-                                        <span class='image-category'>Produits locaux</span>
-                                    </div>
-                                    <div class='valorisation-content'>
-                                        <h3>Nos produits à l'honneur</h3>
-                                        <p>
-                                            Inspirez-vous des produits de
-                                            saison pour renouveler vos
-                                            préparations culinaires.
-                                        </p>
-                                    </div>
-                                </article>
-                            </div>
-                            <div class='col-12 col-md-4'>
-                                <article class='valorisation-card'>
-                                    <div class='valorisation-image'>
-                                        <img src="{% static "conseil/images/carousel/jus.jpg" %}" alt="jus" loading='lazy'>
-                                        <span class='image-category'>Savoir-faire</span>
-                                    </div>
-                                    <div class='valorisation-content'>
-                                        <h3>Des créations gourmandes</h3>
-                                        <p>
-                                            Transformez vos fruits en
-                                            préparations originales à
-                                            partager ou à commercialiser.
-                                        </p>
-                                    </div>
-                                </article>
-                            </div>
-                            <div class='col-12 col-md-4'>
-                                <article class='valorisation-card'>
-                                    <div class='valorisation-image'>
-                                        <img src="{% static "conseil/images/carousel/melange.jpg" %}" alt="fruits et legumes" loading='lazy'>
-                                        <span class='image-category'>Saison</span>
-                                    </div>
-                                    <div class='valorisation-content'>
-                                        <h3>Au rythme des saisons</h3>
-                                        <p>
-                                            Apprenez à tirer le meilleur
-                                            parti des produits disponibles
-                                            tout au long de l'année.
-                                        </p>
-                                    </div>
-                                </article>
-                            </div>             
-                        </div>
-                    </div>
-                </div>
-                {% comment %} navigation {% endcomment %}
-                <button class='carousel-control-prev valorisation-control'
-                type='button' data-bs-target='#valorisationCarousel' data-bs-slide='prev'
-                aria-label='photos precedentes'>
-                    <span class='carousel-control-prev-icon' aria-hidden='true'></span>
-                </button>
-                <button class='carousel-control-next valorisation-control'
-                type='button' data-bs-target='#valorisationCarousel' data-bs-slide='next'
-                aria-label='photos suivantes'>
-                    <span class='carousel-control-next-icon' aria-hidden='true'></span>
-                </button>
-                {% comment %} indicateurs des groupes {% endcomment %}
-                <div class='carousel-indicators valorisation-indicators'>
-                    <button type='button' data-bs-target='#valorisationCarousel'
-                    data-bs-slide-to='0' class='active' aria-current='true' aria-label='groupe 1'></button>
-                    <button type='button' data-bs-target='#valorisationCarousel'
-                    data-bs-slide-to='1' aria-label='groupe 2'></button>
-                    <button type='button' data-bs-target='#valorisationCarousel'
-                    data-bs-slide-to='2' aria-label='groupe 3'></button>
-                </div>
-            </div>
-        </div>
-    </section>
-    <section class='inscription-promo-section'>
-        <div class='container'>
-            <div class='inscription-promo'>
-                <div class='promo-text'>
-                    <i class='bi bi-leaf promo-eyebrow'>  Ensemble, valorisons nos produits locaux</i>
-                    <h2> et bien plus <span> encore!</span></h2>
-                    <p>
-                        Notre plateforme vous offre des conseils personnalisés selon votre profil
-                        et vos préférences.
-                    </p>
-                </div>
-                <div class='promo-visual'>
-                    <img src="{% static "conseil/images/carousel/melange2.jpg" %}" alt="produits locaux" loading='lazy'>
-                </div>
-            </div>
-        </div>
-    </section>
-    <section class='profile-section py-5' id='profils'>
+    <section class='profile-section py-4' id='profils'>
         <div class='container'>
             <div class='profil-header text-center mb-5'>
-                <span class='section-eyebrow'>VOTRE EXPERIENCE, VOTRE PROFIL</span>
                 <h2 class='section-title mt-3'>et si nos produits locaux <span>vous inspiraient autrement?</span></h2>
                 <p class='profil-intro mx-auto mt-3'>
                     que vous cuisiniez pour votre famille ou pour des
@@ -467,4 +389,58 @@
             </div>
         </div>
     </section>
+{% endblock  %}
+{% block javascript %}
+    {{block.super}}
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const form = document.getElementById("publicQuestionForm");
+            if (!form) return;
+            const loading = document.getElementById("publicLoading");
+            const submitButton = document.getElementById("publicQuestionSubmit");
+            const submitText = document.getElementById("submitText");
+            const submitIcon = document.getElementById("submitIcon");
+            const loadingMessage = document.getElementById("loadingMessage");
+            const produit = document.getElementById("produit");
+            const question = document.getElementById("publicQuestionInput");
+            const messages = [
+                "Nous explorons les meilleures informations pour vous",
+                "Nous consultons nos connaissances sur les produits locaux",
+                "Nous préparons des recommandations utiles et pratiques",
+                "Encore un instant, votre conseil prend forme"
+                ];
+            let messageIndex = 0;
+            let messageInterval = null;
+            form.addEventListener("submit", function (event) {
+                if (form.dataset.submitting === "true"){
+                    event.preventDefault();
+                    return;
+                }
+                if (!produit.value || !question.value.trim()) {
+                    return;
+                }
+                form.dataset.submitting = "true";
+                loading.hidden = false;
+                loading.classList.add("is-visible");
+                submitButton.classList.add("is-loading");
+                submitButton.disabled = true;
+                submitText.innerHTML = "<strong>Reflexion</strong>";
+                submitIcon.innerHTML = '<i class="bi bi-hourglass-split"></i>';
+                question.readOnly = true;
+                loading.scrollIntoView({
+                    behavior: "smooth",
+                    block: "nearest"
+                });
+                messageInterval = setInterval(function(){
+
+                    messageIndex = (messageIndex + 1) % messages.length;
+                    loadingMessage.style.opacity = "0";
+                    setTimeout(function(){
+                        loadingMessage.textContent = messages[messageIndex];
+                        loadingMessage.style.opacity = "1";
+                    }, 300);
+                }, 3000);
+            });
+        });
+    </script>
 {% endblock  %}
