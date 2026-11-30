@@ -13,14 +13,8 @@
         <header class='advisor-chat-header'>
             <div>
                 <div class='advisor-heading-row'>
-                    <span class="advisor-heading-icon">
-                        <i class="bi bi-flower1"></i>
-                    </span>
                     <div>
-                        <span class="advisor-eyebrow">
-                            VOTRE COMPAGNON HORTICOLE
-                        </span>
-                        <h1>Parlons de vos produits locaux.</h1>
+                        <h1>Parlons de vos produits locaux</h1>
                     </div>
                 </div>
                 <p class="advisor-page-description"></p>
@@ -32,8 +26,30 @@
         </header>
         <form method="post" id='conseilForm'>
             {% csrf_token %}
+            {% if conversation %}
+                <input type="hidden" name="conversation_id" value="{{ conversation.id }}">
+            {% endif %}
             <div class='advisor-workspace'>
                 <aside class="advisor-sidebar">
+                    <a href="?nouvelle=1" class='new-conversation-button'>
+                        <i class="bi bi-plus-lg"></i>
+                        <span>Nouvelle conversation</span>
+                    </a>
+                    <div class='sidebar-section conversation-history-section'>
+                        <h2>Mes conversations</h2>
+                        <div class='conversation-list'>
+                            {% for conv in conversations  %}
+                                <a href="?conversation={{ conv.id}}"
+                                    class='conversation-item {% if conversation.id == conv.id %}active{% endif %}'>
+                                    <i class='bi bi-chat-left-text'></i>
+                                    <span>{{ conv.titre|truncatechars:25 }}</span>
+                                </a>
+                            {% empty%}
+                                <p class='empty-conversations'>Aucune conversation</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class='sidebar-divider'></div>
                     <div class="sidebar-section">
                         <span class="sidebar-kicker">
                             ETAPE 01
@@ -131,15 +147,10 @@
                             <div>
                                 <h2>Advisor</h2>
                                 <span class="assistant-status">
-                                    <span class="assistant-status-dot"></span>
                                     Conseiller horticole
                                 </span>
                             </div>
                         </div>
-                        <span class="chat-header-badge">
-                            <i class="bi bi-leaf"></i>
-                            Produits locaux
-                        </span>
                     </div>
                     <div class="chat-messages" id="chatMessages" aria-live="polite">
                         {% if erreur_api %}
@@ -151,82 +162,82 @@
                                 </div>
                             </div>
                         {% endif %}
-                        {% if resultat %}
-                            <div class="chat-message user-message">
-                                <span class="message-avatar">
-                                    <i class="bi bi-person"></i>
-                                </span>
-                                <div class="message-body">
-                                    <span class="message-author">
-                                        Votre question
+                        {% for groupe in groupes_consultations %}
+                            <div class='chat-date-separator'>
+                                <span>{{ groupe.libelle }}</span>
+                            </div>
+                            {% for consultation in groupe.consultations %}
+                                <div class="chat-message user-message">
+                                    <span class="message-avatar">
+                                        <i class="bi bi-person"></i>
                                     </span>
-                                    <div class="user-message-bubble">
-                                        {{ question }}
+                                    <div class="message-body">
+                                        <span class="message-author">Vous</span>
+                                        <div class="user-message-bubble">
+                                            <small>{{consultation.produit}}</small>
+                                            <p class='mb-0'>{{ consultation.question }}</p>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                            <div class="chat-message assistant-message">
-                                <span class="message-avatar assistant-avatar">
-                                    <i class="bi bi-flower1"></i>
-                                </span>
-                                <div class="message-body">
-                                    <div class="assistant-message-heading">
-                                        <span class="message-author">
-                                            Advisor
-                                        </span>
-                                        <span class="response-label">
-                                            <i class="bi bi-check-circle"></i>
-                                            Réponse disponible
-                                        </span>
-                                    </div>
-                                    <div class="assistant-response">
-                                        {{ resultat.reponse|linebreaks }}
-                                    </div>
-                                    {% if resultat.conseils %}
-                                        <div class="advice-block">
-                                            <h3>
-                                                <i class="bi bi-stars"></i>
-                                                Quelques conseils pratiques
-                                            </h3>
-                                            <ul class="advice-list">
-                                                {% for conseil in resultat.conseils %}
-                                                    <li>
-                                                        <span class="advice-check">
-                                                            <i class="bi bi-check2"></i>
-                                                        </span>
-                                                        <span>{{ conseil }}</span>
-                                                    </li>
-                                                {% endfor %}
-                                            </ul>
-                                        </div>
-                                    {% endif %}
-                                    {% if resultat.sources %}
-                                        <details class="sources-details">
-                                            <summary>
-                                                <i class="bi bi-journal-bookmark"></i>
-                                                Sources utilisées
-                                                <i class="bi bi-chevron-down source-chevron"></i>
-                                            </summary>
-
-                                            <ul>
-                                                {% for source in resultat.sources %}
-                                                    <li>{{ source }}</li>
-                                                {% endfor %}
-                                            </ul>
-                                        </details>
-                                    {% endif %}
-                                    {% if resultat.fiabilite %}
-                                        <div class="reliability-note">
-                                            <i class="bi bi-info-circle"></i>
-                                            <span>
-                                                <strong>Fiabilité :</strong>
-                                                {{ resultat.fiabilite }}
+                                <div class="chat-message assistant-message">
+                                    <span class="message-avatar assistant-avatar">
+                                        <i class="bi bi-flower1"></i>
+                                    </span>
+                                    <div class="message-body">
+                                        <div class="assistant-message-heading">
+                                            <span class="message-author">
+                                                Advisor
                                             </span>
                                         </div>
-                                    {% endif %}
+                                        <div class="assistant-response">
+                                            {{ consultation.reponse|linebreaks }}
+                                        </div>
+                                        {% if consultation.conseils %}
+                                            <div class="advice-block">
+                                                <h3>
+                                                    <i class="bi bi-stars"></i>
+                                                    Quelques conseils pratiques
+                                                </h3>
+                                                <ul class="advice-list">
+                                                    {% for conseil in consultation.conseils %}
+                                                        <li>
+                                                            <span class="advice-check">
+                                                                <i class="bi bi-check2"></i>
+                                                            </span>
+                                                            <span>{{ conseil }}</span>
+                                                        </li>
+                                                    {% endfor %}
+                                                </ul>
+                                            </div>
+                                        {% endif %}
+                                        {% if consultation.sources %}
+                                            <details class="sources-details">
+                                                <summary>
+                                                    <i class="bi bi-journal-bookmark"></i>
+                                                    Sources utilisées
+                                                    <i class="bi bi-chevron-down source-chevron"></i>
+                                                </summary>
+
+                                                <ul>
+                                                    {% for source in consultation.sources %}
+                                                        <li>{{ source }}</li>
+                                                    {% endfor %}
+                                                </ul>
+                                            </details>
+                                        {% endif %}
+                                        {% if consultation.fiabilite %}
+                                            <div class="reliability-note">
+                                                <i class="bi bi-info-circle"></i>
+                                                <span>
+                                                    <strong>Fiabilité :</strong>
+                                                    {{ consultation.fiabilite }}
+                                                </span>
+                                            </div>
+                                        {% endif %}
+                                    </div>   
                                 </div>
-                            </div>
-                            {% else %}
+                            {% endfor %}
+                            {% empty%}
                                 <div class="chat-welcome">
                                     <div class="welcome-illustration">
                                         <span class="welcome-orbit orbit-one"></span>
@@ -238,34 +249,22 @@
                                             <i class="bi bi-leaf"></i>
                                         </span>
                                     </div>
-                                    <span class="welcome-greeting">
-                                        Bienvenue dans votre espace conseil
-                                    </span>
-
-                                    <h3>
-                                        Chaque produit cache
-                                        <span>une nouvelle possibilité</span>
-                                    </h3>
-                                    <p>
-                                        Choisissez un fruit ou un légume, puis posez votre question.
-                                        Nous commencerons par explorer les informations disponibles pour vous proposer des pistes utiles.
-                                    </p>
-                                    <div class="welcome-hints">
-                                        <span>
-                                            <i class="bi bi-check2-circle"></i>
-                                            Recettes
-                                        </span>
-                                        <span>
-                                            <i class="bi bi-check2-circle"></i>
-                                            Conservation
-                                        </span>
-                                        <span>
-                                            <i class="bi bi-check2-circle"></i>
-                                            Transformation
-                                        </span>
-                                    </div>
                                 </div>
-                        {% endif %}
+                        {% endfor %}
+                        <div id ='generationLoading' class='generation-loading' role='status' aria-live='polite' hidden>
+                            <div class='loading-avatar'>
+                                <i class='bi bi-flower1'></i>
+                            </div>
+                            <div class='loading-content'>
+                                <strong>Réponse en cours</strong>
+                                <div class='typing-indicator'>
+                                    <span></span>
+                                    <span></span>
+                                    <span></span>
+                                </div>
+                                <small>Analyse de votre question et recherche documentaire</small>
+                            </div>
+                        </div>
                     </div>
                     <div class="chat-composer-area">
                         <label for="question" class="composer-label">
@@ -278,20 +277,9 @@
                                 aria-describedby="questionHelp" required>{{ question|default_if_none:"" }}
                             </textarea>
                             <div class="composer-toolbar">
-                                <span id="questionHelp" class="composer-hint">
-                                    <i class="bi bi-lightbulb"></i>
-                                    Une question précise aide à mieux vous orienter.
-                                </span>
-                                <span class="composer-counter">
-                                    <span id="questionCount">0</span>/2000
-                                </span>
                             </div>
                         </div>
                         <div class="composer-bottom">
-                            <span class="composer-privacy">
-                                <i class="bi bi-shield-check"></i>
-                                Vos échanges restent dans votre espace de consultation.
-                            </span>
                             <button type="submit" class="advisor-send-button" id="sendQuestion">
                                 <span>Demander un conseil</span>
                                 <i class="bi bi-arrow-up-right"></i>
@@ -301,16 +289,34 @@
                 </main>
             </div>
         </form>
-        <div class="advisor-page-footer">
-            <a href="{% url 'conseil:dashboard' %}">
-                <i class="bi bi-arrow-left"></i>
-                dashboard
-            </a>
-            <span>
-                <i class="bi bi-flower1"></i>
-                Advisor · Cultivons les bonnes idées.
-            </span>
-        </div>
     </div>
 </section>  
+{% endblock  %}
+{% block javascript %}
+    {{block.super}}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const form = document.getElementById('conseilForm');
+            const bouton = document.getElementById('sendQuestion');
+            const loading = document.getElementById('generationLoading');
+            const chatMessages = document.getElementById('chatMessages');
+            if (!form || !bouton || !loading) return;
+            form.addEventListener('submit', function () {
+                loading.hidden = false;
+                bouton.disabled = true;
+                bouton.setAttribute('aria-busy', 'true');
+                bouton.innerHTML = `
+                    <span>Reflexion...</span>
+                    <i class="bi bi-hourglass-split"></i>`;
+                if (chatMessages) {
+                    requestAnimationFrame(() => {
+                        chatMessages.scrollTo({
+                            top: chatMessages.scrollHeight,
+                            behavior: 'smooth'
+                        });
+                    });
+                }
+            });
+        });
+    </script>
 {% endblock  %}

@@ -1,4 +1,4 @@
-from django.shortcuts import render,redirect
+from django.shortcuts import render,redirect,get_object_or_404
 from django.http import JsonResponse
 from .services import demander_conseil
 from django.contrib.auth import authenticate, login, logout
@@ -6,8 +6,13 @@ from django.contrib.auth.decorators import login_required
 from . form import InscriptionForm, PreferencesForm
 from conseil.models import Profil
 from conseil.models import Consultation
+from conseil.models import Conversation
 import requests
 from django.contrib.auth.models import User
+from django.utils import timezone
+from itertools import groupby
+from datetime import timedelta
+from django.utils.formats import date_format
 
 profiles_valides ={
     'consommateur':'Consommateur',
@@ -15,32 +20,27 @@ profiles_valides ={
     'hotel':'Hôtel',
     'grossiste':'Grossiste'
 }
-suggestion_profil ={
-    'consommateur':[
-        'Que peut-on faire avec les produits locaux de saison ?',
-        'Comment conserver les fruits et légumes plus longtemps ?',
-        'Quelles recettes équilibrées peut-on préparer avec des produits locaux ?',
-        'Comment améliorer l\'alimentation des enfants avec les produits locaux ?',],
-    'restaurant':[
-        'Quels produits locaux sont intéressants pour un menu de restaurant ?',
-        'Proposez-moi un menu équilibré à base de produits locaux.',
-        'Quelles recettes peut-on préparer avec les légumes de saison ?',
-        'Comment valoriser les fruits locaux dans un restaurant ?',],
-    'hotel':[
-        'Quels fruits locaux peut-on proposer au petit-déjeuner ?',
-        'Proposez-moi un menu équilibré à base de produits locaux.',
-        'Comment valoriser les produits locaux dans un buffet ?',
-        'Quelles méthodes de conservation sont adaptées aux hôtels ?',],
-    'grossiste':[
-        'Quels produits horticoles sont intéressants à valoriser en saison ?',
-        'Comment conserver les fruits et légumes après récolte ?',
-        'Quelles transformations permettent de prolonger la durée de conservation ?',
-        'Comment valoriser les produits horticoles locaux ?',],
-}
-
 produits_disponible=[
     'mangue',
     'bissap',
+    'banane',
+    'baobab',
+    'citron',
+    'agrume',
+    'anacarde',
+    'curcuma',
+    'jujube',
+    'melon',
+    'menthe',
+    'jujube',
+    'moringa',
+    'orange',
+    'pasteque',
+    'patate douce',
+    'piment',
+    'tomate',
+    'tamarin',
+    'zaban',
 ]
 
 # page index
@@ -131,11 +131,9 @@ def connexion(request):
 @login_required
 def dashboard(request):
     profil = request.user.profil
-    suggestions = suggestion_profil.get(profil.type_profil, [])
     consultations_recentes = profil.consultation.order_by('-date_consultation')[:5]
     contexte = {
         'profil':profil,
-        'suggestions':suggestions,
         'consultations_recentes': consultations_recentes,
     }
     return render(request, 'conseil/dashboard.html', contexte)
@@ -184,31 +182,91 @@ def preferences(request):
 def deconnexion(request):
     logout(request)
     return redirect('conseil:accueil')  
+ 
+ # regroupement
+def regrouper_consultations_pardate(consultations):
+    groupes = []
+    aujourdhui = timezone.localdate()
+    hier = aujourdhui - timedelta(days=1)
+    for date, elements in groupby(consultations, key=lambda c:timezone.localtime(c.date_consultation).date()):
+        if date == aujourdhui:
+            libelle= 'Aujourd\'hui'
+        elif date == hier:
+            libelle = 'Hier'
+        else:
+            libelle = date_format(date, 'j F Y')
+        groupes.append({'date': date, 'libelle':libelle, 'consultations':list(elements)})
+    return groupes
          
 # page conseil
 def page_conseil(request, profil):
     profil_utilisateur = request.user.profil
-    question = request.GET.get('question','').strip()
-    produit_selectionne = request.GET.get('produit', '').strip()
+    
+    # verification du profil de l'utilisateur
     if profil != profil_utilisateur.type_profil:
         return redirect('conseil:dashboard')
+    
+    #recuperation de la conversation
+    conversations = Conversation.objects.filter(
+        consultations__profil=profil_utilisateur).distinct().order_by('-date_modification')
+    nouvelle_conversation = request.GET.get('nouvelle') == '1'
+    
+    # recuperation de l'id transmi en get ou en post
+    conversation_id = (request.POST.get('conversation_id') or request.GET.get('conversation'))
+    
+    conversation = None
+    # Chargement de la conversation 
+    if not nouvelle_conversation and conversation_id:
+        conversation = get_object_or_404(Conversation.objects.filter(consultations__profil=profil_utilisateur).distinct(),
+                                         id=conversation_id)
+    elif not nouvelle_conversation:
+        conversation = conversations.first()
+    # charger les consultations de la conversation
+    if conversation:
+        consultations = conversation.consultations.filter(profil=profil_utilisateur).order_by('date_consultation')
+    else:
+        consultations = Consultation.objects.none()
+    
+    derniere_consultation = consultations.order_by('-date_consultation').first()
+    produit_selectionne = (derniere_consultation.produit if derniere_consultation else '')
+                         
+   
     contexte = {
         'profil':profil_utilisateur,
-        'question':question,
+        'conversation': conversation,
+        'conversations': conversations,
+        'consultations': consultations,
+        'question':'',
         'produit_selectionne':produit_selectionne,
         'resultat':None,
         'erreur_api':None,
         'produits':produits_disponible
     }
+    # traitement du formulaire
     if request.method =='POST':
         question = request.POST.get('question', '').strip()
-        produit = request.POST.get('produit', '').strip()
+        produit = request.POST.get('produit', produit_selectionne).strip()
         contexte['question'] = question
         contexte['produit_selectionne']= produit
-        if question and produit:
+        if not question or not produit:
+            contexte['erreur_api'] = 'Veuillez saisir votre question et selectionner un produit'
+        else:
+            derniers_echanges = list(consultations.order_by('-date_consultation')[:5])
+            derniers_echanges.reverse()
+            historique = [
+                {
+                    'question': c.question,
+                    'reponse': c.reponse
+                }
+                for c in derniers_echanges
+            ]
             try:
-                resultat = demander_conseil(question, produit, profil_utilisateur)
+                resultat = demander_conseil(question, produit, profil_utilisateur, historique=historique)
                 contexte['resultat'] = resultat
+                # creation de la conversation si elle n'existe pas
+                if conversation is None:
+                    conversation = Conversation.objects.create(titre=question[:200])
+                # Enregistrement de la consultation dans la conversation
                 Consultation.objects.create(
                     profil = profil_utilisateur,
                     question = question,
@@ -216,9 +274,20 @@ def page_conseil(request, profil):
                     conseils = resultat.get('conseils', []),
                     sources = resultat.get('sources', []),
                     fiabilite = resultat.get('fiabilite', ''),
+                    produit = produit,
+                    conversation = conversation    
                 )
+                # mise à jour de la date de modification
+                conversation.save()
+                # rechargement
+                contexte['conversation'] = conversation
+                contexte['conversations'] = Conversation.objects.filter(
+                    consultations__profil=profil_utilisateur).distinct().order_by('-date_modification')
+                contexte['consultations'] = conversation.consultations.filter(
+                    profil=profil_utilisateur).order_by('date_consultation')
             except requests.RequestException:
-                contexte['erreur_api'] = 'Service indisponible'               
+                contexte['erreur_api'] = 'Service indisponible'  
+    contexte['groupes_consultations'] = (regrouper_consultations_pardate(contexte['consultations']))             
     return render(request, 'conseil/conseils.html', contexte)
 
 # page de test du rag

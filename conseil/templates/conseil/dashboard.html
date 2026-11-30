@@ -12,9 +12,6 @@
         <div class='container dashboard-container'>
             <section class='dashboard-hero'>
                 <div class='dashboard-hero-content'>
-                    <span class='dashboard-eyebrow'>
-                        <i class='bi bi-stars'></i> Advisor
-                    </span>
                     <h1>Bonjour
                         {% if user.first_name  %}
                             {{user.first_name}}
@@ -24,20 +21,16 @@
                         <span>qu'allons nous decouvrir aujourd'hui?</span>
                     </h1>
                     <p class='dashboard-hero-description'>
-                        Bienvenue dans votre espace personnel.
-                        Retrouvez des idées, explorez le potentiel des
+                        Bienvenue dans votre espace personnel,
+                        retrouvez des idées, explorez le potentiel des
                         produits locaux et découvrez des conseils adaptés
-                        à votre activité et à vos préférences.
+                        à votre activité et à vos préférences
                     </p>
                     <div class='dashboard-hero-actions'>
                         <a href="{% url "conseil:page_conseil" profil.type_profil %}" class='dashboard-primary-link'>
                             <i class='bi bi-chat-square-text'></i>Demander un conseil <i class='bi bi-arrow-right'></i>
                         </a>
                         <a href="{% url "conseil:preferences" %}" class='dashboard-secondary-link'>Personnalier mon espace</a>
-                    </div>
-                    <div class='dashboard-welcome-note'>
-                        <i class='bi bi-leaf'></i>
-                        De nouvelles idées commencent par un bon produit
                     </div>
                 </div>
                 <div class="dashboard-hero-art" aria-hidden="true">
@@ -54,183 +47,8 @@
                     </div>
                     <div class="hero-art-caption">
                         <span>Le meilleur de nos récoltes</span>
-                        <strong>Des idées qui prennent vie.</strong>
+                        <strong>Des idées qui prennent vie</strong>
                     </div>
-                </div>
-            </section>
-            <div class='dashboard-section-heading'>
-                <div>
-                    <span class="dashboard-section-kicker">
-                        VOTRE ESPACE EN UN REGARD
-                    </span>
-                </div>
-            </div>
-            <div class='row g-4 dashboard-overview'>
-                <div class='col-lg-5'>
-                    <section class="dashboard-card profile-summary h-100">
-                        <div class="dashboard-card-heading">
-                            <span class="dashboard-card-icon">
-                                <i class="bi bi-person-circle"></i>
-                            </span>
-                            <span class="dashboard-status">
-                                <span class="status-dot"></span>
-                                Mon espace
-                            </span>
-                        </div>
-                        <span class="profile-type-label">
-                            {{ profil.get_type_profil_display }}
-                        </span>
-                        <h3>
-                            {% if user.first_name  %}
-                                {{user.first_name}}  {{user.last_name}}
-                            {% else %}
-                                {{user.username}}
-                            {% endif %}
-                        </h3>
-                        <p class="profile-summary-intro">
-                            Vos informations personnelles en un coup d'œil.
-                        </p>
-                        <div class="profile-details">
-                            <div class='profile-detail'>
-                                <span class="profile-detail-icon">
-                                    <i class="bi bi-person"></i>
-                                </span>
-                                <div>
-                                    <small>Nom d'utilisateur</small>
-                                    <strong>{{ user.username }}</strong>
-                                </div>
-                            </div>
-                            <div class="profile-detail">
-                                <span class="profile-detail-icon">
-                                    <i class="bi bi-envelope"></i>
-                                </span>
-                                <div>
-                                    <small>Adresse e-mail</small>
-                                    <strong>
-                                        {{ user.email|default:"Non renseignée" }}
-                                    </strong>
-                                </div>
-                            </div>
-                            {% if profil.telephone %}
-                            <div class="profile-detail">
-                                <span class="profile-detail-icon">
-                                    <i class="bi bi-telephone"></i>
-                                </span>
-                                <div>
-                                    <small>Téléphone</small>
-                                    <strong>{{ profil.telephone }}</strong>
-                                </div>
-                            </div>
-                            {% endif %}
-                            {% if profil.nom_structure %}
-                            <div class="profile-detail">
-                                <span class="profile-detail-icon">
-                                    <i class="bi bi-building"></i>
-                                </span>
-                                <div>
-                                    <small>Structure</small>
-                                    <strong>{{ profil.nom_structure }}</strong>
-                                </div>
-                            </div>
-                            {% endif %}
-                        </div>
-                        <a href="#preferences" class="dashboard-card-link">
-                            Découvrir mes préférences
-                            <i class="bi bi-arrow-right"></i>
-                        </a>
-                    </section>
-                </div>
-                <div class='col-lg-7'>
-                    <section class="advisor-feature-card h-100">
-                        <div class="advisor-feature-top">
-                            <span class="advisor-feature-icon">
-                                <i class="bi bi-chat-heart"></i>
-                            </span>
-                            <span class="advisor-feature-label">
-                                VOTRE ASSISTANT HORTICOLE
-                            </span>
-                        </div>
-                        <h3>
-                            Une question ?
-                            <span>Faisons germer une idée.</span>
-                        </h3>
-
-                        <p>
-                            Une mangue à transformer ? Des légumes à conserver ?
-                            Un menu à imaginer ? Posez votre question et
-                            découvrez les conseils disponibles dans notre
-                            base de connaissances.
-                        </p>
-                        <div class="advisor-feature-points">
-                            <span>
-                                <i class="bi bi-check-circle-fill"></i>
-                                Recettes
-                            </span>
-                            <span>
-                                <i class="bi bi-check-circle-fill"></i>
-                                Conservation
-                            </span>
-                            <span>
-                                <i class="bi bi-check-circle-fill"></i>
-                                Transformation
-                            </span>
-                        </div>
-                        <a href="{% url 'conseil:page_conseil' profil.type_profil %}"class="advisor-cta">
-                            <span>
-                                <i class="bi bi-arrow-up-right"></i>
-                            </span>
-                        </a>
-                        <div class="advisor-decorative-icon" aria-hidden="true">
-                            <i class="bi bi-flower2"></i>
-                        </div>
-                    </section>
-                </div>
-            </div>
-            <section class="dashboard-section suggestions-section">
-                <div class="dashboard-section-heading">
-                    <div>
-                        <span class="dashboard-section-kicker">
-                            UN PEU D'INSPIRATION
-                        </span>
-                        <h2>Des idées pour vous</h2>
-                    </div>
-                    <a href="{% url 'conseil:page_conseil' profil.type_profil %}"class="dashboard-text-link">
-                        Poser une question
-                        <i class="bi bi-arrow-right"></i>
-                    </a>
-                </div>
-                <div class="row g-3">
-                    {% for suggestion in suggestions  %}
-                    <div class="col-md-6">
-                        <a href="{% url 'conseil:page_conseil' profil.type_profil %}?question={{ suggestion|urlencode }}"
-                            class="suggestion-card">
-                            <span class="suggestion-icon">
-                                <i class="bi bi-lightbulb"></i>
-                            </span>
-                            <span class="suggestion-content">
-                                <small>UNE IDEE A EXPLORER</small>
-                                <strong>{{ suggestion }}</strong>
-                            </span>
-                            <span class="suggestion-arrow">
-                                <i class="bi bi-arrow-up-right"></i>
-                            </span>
-                        </a>
-                    </div>
-                    {% empty %}
-                    <div class='col-12'>
-                        <div class="dashboard-empty-state">
-                            <i class="bi bi-flower1"></i>
-                            <div>
-                                <strong>Votre prochaine idée vous attend</strong>
-                                <p>
-                                    Lancez une première recherche auprès du
-                                    conseiller horticole pour commencer.
-                                </p>
-                            </div>
-                            <a href="{% url 'conseil:page_conseil' profil.type_profil %}">Commencer</a>
-                        </div>
-                    </div>
-                    {% endfor %}
                 </div>
             </section>
             <div class="row g-4 dashboard-bottom-grid">
@@ -367,10 +185,6 @@
                     </section>
                 </div>
             </div>
-            <footer class="dashboard-footer">
-                <i class="bi bi-leaf"></i>
-                <span>Advisor — Cultivons les idées, valorisons nos produits locaux.</span>
-            </footer>
         </div>
     </div>
 {% endblock  %}
