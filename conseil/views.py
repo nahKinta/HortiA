@@ -143,10 +143,10 @@ def connexion(request):
         return redirect('conseil:dashboard')
     profil_selectionne = request.GET.get('profil', '')
     if request.method == 'POST':
-        profil_selectionne = request.POST.get('profil', '')
+        profil_selectionne = request.POST.get('profil', '').strip()
         identifiant = request.POST.get('identifiant', '').strip()
         # username = request.POST.get('username')
-        password = request.POST.get('password') 
+        password = request.POST.get('password', '') 
         utilisateur = None
         # recherche par username
         try:
@@ -160,8 +160,8 @@ def connexion(request):
         if utilisateur is not None:
             utilisateur_authentifie = authenticate(request, username= utilisateur.username, password=password)
             if utilisateur_authentifie is not None:         
-                profil_utilisateur = utilisateur.profil
-                if profil_selectionne != profil_utilisateur.type_profil:
+                profil_utilisateur = utilisateur_authentifie.profil
+                if (profil_selectionne and profil_selectionne != profil_utilisateur.type_profil):
                     contexte={
                         'erreur':'ce compte appartient pas a cet profil',
                         'profil': profil_selectionne
