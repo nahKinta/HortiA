@@ -1028,6 +1028,15 @@
 .answer-extra h3 i {
     margin-right: 7px;
 }
+.answer-content {
+    white-space: pre-wrap;
+    line-height: 1.85;
+    overflow-wrap: anywhere;
+    text-align: left;
+}
+.public-result-section[hidden] {
+    display: none !important;
+}
 
 
 @media (max-width: 576px) {

@@ -32,8 +32,18 @@ def demander_conseil(question, produit, profil=None, historique=None):
         'historique': historique or []
         }   
     
-    reponse = requests.post(url_api_rag, json= donnees, timeout= 300)
+    reponse = requests.post(url_api_rag, json= donnees, timeout= 480)
     reponse.raise_for_status()
     return reponse.json()
+
+url_api_rag_public = 'http://127.0.0.1:8001/conseil/public/'
+def demander_conseil_public_stream(question, produit):
+    donnees ={
+        'question': question,
+        'produit': produit,
+    }
+    reponse = requests.post(url_api_rag_public, json=donnees, stream=True, timeout=(180, 360))
+    reponse.raise_for_status()
+    return reponse
    
     

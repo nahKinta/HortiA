@@ -155,7 +155,7 @@
                             </div>
                         </div>
                         <div class="public-chat-body">
-                            <form method="post" class="public-chat-form" id="publicQuestionForm">
+                            <form method="post" class="public-chat-form" id="publicQuestionForm" data-stream-url="{% url 'conseil:conseil_public_stream' %}">
                                 {% csrf_token %}
                                 <div class="public-chat-field">
                                     <label for="produit" class="public-chat-label">
@@ -239,8 +239,7 @@
             </div>
         </div>
     </section>
-    {% if resultat %}
-    <section class='container my-5 public-result-section'>
+    <section class='container my-5 public-result-section' id='publicResultSection'{% if not resultat %} hidden{% endif %}>
         <div class='answer-card'>
             <div class='answer-heading'>
                 <span class="answer-heading-icon">
@@ -249,43 +248,51 @@
                 <div>
                     <h2>Votre conseil</h2>
                     <p class='text-muted mb-0'>
-                        Produit: {{produit_selectionne}}
+                        Produit: <span id='publicAnswerProduct'>{{produit_selectionne}}</span>
                     </p>
                 </div>
             </div>
-            <div class='answer-content'>
-                {{resultat.reponse|linebreaksbr}}
+            <div class='answer-content' id='publicAnswerContent' aria-live="polite">
+                {% if resultat %}
+                    {{resultat.reponse|linebreaksbr}}
+                {% endif %}
             </div>
-            {% if resultat.conseils %}
-                <div class="answer-extra">
-                    <h3 class='h5'>
-                        <i class="bi bi-lightbulb"></i>Conseils pratiques
-                    </h3>
-                    <ul class='advice-list'>
+            <div class = "answer-extra" id="publicAdviceSection" {% if not resultat.conseils %}hidden{% endif %}>
+                <h3 class='h5'>
+                    <i class="bi bi-lightbulb"></i>Conseils pratiques
+                </h3>
+                <ul class='advice-list' id="publicAdviceList">
+                    {% if resultat.conseils %}
                         {% for conseil in resultat.conseils %}
                             <li>{{conseil}}</li>
                         {% endfor %}
-                    </ul>
-                </div>
-            {% endif %}
-            {% if resultat.sources %}
-                <div class="answer-extra">
-                    <h3 class='h5'>
-                        <i class="bi bi-journal-text"></i>Sources documentaires
-                    </h3>
-                    <ul>
-                        {% for source in resultat.sources  %}
+                    {% endif %}
+                </ul>
+            </div>
+            <div class="answer-extra" id="publicSourcesSection" {% if not resultat.sources %}hidden{% endif %}>
+                <h3 class='h5'>
+                    <i class="bi bi-journal-text"></i>Sources documentaires
+                </h3>
+                <ul id="publicSourcesList">
+                    {% if resultat.sources %}
+                        {% for source in resultat.sources %}
                             <li>{{source}}</li>
                         {% endfor %}
-                    </ul>
-                </div>
-            {% endif %}
+                    {% endif %}
+                </ul>
+            </div>
+            <div class='answer-extra' id='publicReliabilitySection' hidden>
+                <p class='mb-0'>
+                    <i class="bi bi-shield-check"></i>
+                    Fiabilité:
+                    <strong id='publicReliability'></strong>
+                </p>
+            </div>
         </div>
     </section>
-    {% endif %}
     <section class='profile-section py-4' id='profils'>
         <div class='container'>
-            <div class='profil-header text-center mb-5'>
+            <div class='profile-header text-center mb-5'>
                 <h2 class='section-title mt-3'>et si nos produits locaux <span>vous inspiraient autrement?</span></h2>
                 <p class='profil-intro mx-auto mt-3'>
                     que vous cuisiniez pour votre famille ou pour des
@@ -342,7 +349,7 @@
                 </div>
                 <div class='col-12 col-sm-6 col-lg-3'>
                     <a href="{% url "conseil:login" %}?profil=hotel" class='profile-link'>
-                        <article class='profile-card profile-restaurant h-100 '>
+                        <article class='profile-card profile-hotel h-100 '>
                             <div class='profile-card-top'>
                                 <span class='profile-icon' aria-hidden='true'> <i class='bi bi-stars'></i></span>
                                 <span class='profile-number'>03</span>
@@ -403,43 +410,252 @@
             const loadingMessage = document.getElementById("loadingMessage");
             const produit = document.getElementById("produit");
             const question = document.getElementById("publicQuestionInput");
+            //Chargement message
             const messages = [
                 "Nous explorons les meilleures informations pour vous",
                 "Nous consultons nos connaissances sur les produits locaux",
                 "Nous préparons des recommandations utiles et pratiques",
                 "Encore un instant, votre conseil prend forme"
                 ];
+            //zone de resultats
+            const answerSection = document.getElementById("publicResultSection");
+            const answerContent = document.getElementById("publicAnswerContent");
+            const answerProduct = document.getElementById("publicAnswerProduct");
+            const adviceSection = document.getElementById("publicAdviceSection");
+            const adviceList = document.getElementById("publicAdviceList");
+            const sourcesSection = document.getElementById("publicSourcesSection");
+            const sourcesList = document.getElementById("publicSourcesList");
+            const reliabilitySection = document.getElementById("publicReliabilitySection");
+            const reliabilityText = document.getElementById("publicReliability");
+            //verification
+            if(!loading || !submitButton || !submitText || !submitIcon || 
+                !produit || !question || !answerSection || !answerContent || !answerProduct){
+                    console.error("Certains elements sont introuvable");
+                    return;
+                }
             let messageIndex = 0;
             let messageInterval = null;
-            form.addEventListener("submit", function (event) {
-                if (form.dataset.submitting === "true"){
-                    event.preventDefault();
-                    return;
-                }
-                if (!produit.value || !question.value.trim()) {
-                    return;
-                }
-                form.dataset.submitting = "true";
+            // gestion indicateur de chargement  
+            function demarrerChargement(){
                 loading.hidden = false;
                 loading.classList.add("is-visible");
-                submitButton.classList.add("is-loading");
                 submitButton.disabled = true;
-                submitText.innerHTML = "<strong>Reflexion</strong>";
+                submitButton.classList.add("is-loading")
+                submitText.innerHTML = "<strong>Réflexion en cours</strong>";
                 submitIcon.innerHTML = '<i class="bi bi-hourglass-split"></i>';
                 question.readOnly = true;
-                loading.scrollIntoView({
-                    behavior: "smooth",
-                    block: "nearest"
-                });
+                produit.disabled = true;
+                messageIndex = 0;
+                if (loadingMessage){
+                    loadingMessage.textContent = messages[0]
+                }
                 messageInterval = setInterval(function(){
-
-                    messageIndex = (messageIndex + 1) % messages.length;
-                    loadingMessage.style.opacity = "0";
-                    setTimeout(function(){
-                        loadingMessage.textContent = messages[messageIndex];
-                        loadingMessage.style.opacity = "1";
-                    }, 300);
+                    messageIndex= (messageIndex+1) % messages.length;
+                    if (loadingMessage){
+                        loadingMessage.style.opacity ="0";
+                        setTimeout(function(){
+                            loadingMessage.textContent = messages[messageIndex];
+                            loadingMessage.style.opacity ="1";
+                        }, 300);
+                    }
                 }, 3000);
+            } 
+            function arreterChargement(){
+                loading.hidden = true;
+                loading.classList.remove("is-visible");
+                submitButton.disabled = false;
+                submitButton.classList.remove("is-loading");
+                submitText.innerHTML = "<strong>Demander un conseil</strong>";
+                submitIcon.innerHTML = '<i class="bi bi-send-fill"></i>';
+                question.readOnly = false;
+                produit.disabled = false;
+                if(messageInterval !== null){
+                    clearInterval(messageInterval);
+                    messageInterval = null;
+                }
+            }  
+            //preparation de la zone de resultat
+            function preparerZoneReponse(produitSelectionne){
+                answerSection.hidden = false;
+                answerProduct.textContent = produitSelectionne;
+                answerContent.textContent ="";
+                answerContent.style.display ="block";
+                if(adviceList){
+                    adviceList.replaceChildren();
+                }
+                if(adviceSection){
+                    adviceSection.hidden = true;
+                }
+                if (sourcesList){
+                    sourcesList.replaceChildren();
+                }
+                if(sourcesSection){
+                    sourcesSection.hidden = true;
+                }
+                if (reliabilitySection){
+                    reliabilitySection.hidden = true;
+                }
+                // masque des anciens messages erreurs
+                const ancienneErreur = document.getElementById("publicStreamError");
+                if(ancienneErreur){
+                    ancienneErreur.remove();
+                }
+                answerSection.scrollIntoView({
+                    behavior: "smooth",
+                    block:"start"
+                });
+            }
+            //Affichage des erreurs
+            function afficherErreur(message){
+                let errorBox = document.getElementById("publicStreamError");
+                if(!errorBox){
+                    errorBox = document.createElement("div");
+                    errorBox.id ="publicStreamError";
+                    errorBox.className = "alert alert-warning mt-3";
+                    errorBox.setAttribute("role", "alert");
+                    answerContent.insertAdjacentElement("beforebegin", errorBox);
+                }
+                errorBox.textContent = message;
+                errorBox.hidden = false;
+            }
+            //Traitement des evenements envoyes par Fastapi
+            function traiterEvenement(evenement){
+                if(evenement.type === "token"){
+                    answerContent.textContent += evenement.content;
+                }
+                else if(evenement.type === "metadata"){
+                    if(sourcesList && sourcesSection && Array.isArray(evenement.sources)&& evenement.sources.length>0){
+                        sourcesList.replaceChildren();
+                        evenement.sources.forEach(function(source){
+                            const li = document.createElement("li");
+                            li.textContent = source;
+                            sourcesList.appendChild(li);
+                        });
+                        sourcesSection.hidden = false;
+                    }
+                    if(reliabilitySection && reliabilityText && evenement.fiabilite){
+                        reliabilityText.textContent = evenement.fiabilite;
+                        reliabilitySection.hidden = false;
+                    }
+                }
+                else if(evenement.type === "done"){
+                    return true;
+                }
+                // erreur serveur
+                else if(evenement.type === "error"){
+                    throw new Error(evenement.message || "Erreur lors de la generation");
+                }
+                return false;
+            }
+            //lecture et traitement du flux sse 
+            async function lireFlux(reponse){
+                if(!reponse.body){
+                    throw new Error("Le navigateur ne peut pas lire le flux de réponse.");
+                }
+                const reader = reponse.body.getReader();
+                const decoder = new TextDecoder("utf-8");
+                let buffer = "";
+                let generationTerminee = false;
+                // traitement block sse 
+                function traiterBlocSSE(bloc){
+                    const lignes = bloc.split(/\r?\n/);
+                    const lignesData = lignes.filter(function(ligne){
+                        return ligne.startsWith("data:");
+                    }).map(function(ligne){
+                        return ligne.slice(5).trimStart();
+                    });
+                    if (lignesData.length === 0) return;
+                    const donneesJSON = lignesData.join("\n");
+                    let evenement;
+                    try{
+                        evenement = JSON.parse(donneesJSON);
+                    } catch(erreur){
+                        throw new Error("Impossible de lire les données reçues du serveur.");
+                    }
+                    const termine = traiterEvenement(evenement);
+                    if (termine){
+                        generationTerminee = true;
+                    }
+                }
+                try{
+                    while(true){
+                        const { value, done } = await reader.read();
+                        if (done){
+                            buffer += decoder.decode();
+                            break;
+                        }
+                        buffer += decoder.decode(value, { stream: true });
+                        const blocs = buffer.split(/\r?\n\r?\n/);
+                        buffer = blocs.pop();
+                        blocs.forEach(function(bloc){
+                            if(bloc.trim()){
+                                traiterBlocSSE(bloc);
+                            }
+                        });
+                    }
+                    if(buffer.trim()){
+                        traiterBlocSSE(buffer);
+                    }
+                    if(!generationTerminee){
+                        throw new Error("Le flux s'est terminé sans signal de fin du serveur.");
+                    } 
+                } finally {
+                    reader.releaseLock();
+                }
+            }
+            // Envoie Formulaire et demarrage du streaming
+            form.addEventListener("submit", async function(event){
+                event.preventDefault();
+                if(form.dataset.submitting === "true"){
+                    return;
+                }
+                const produitSelectionne = produit.value;
+                const questionSaisie = question.value.trim();
+                if(!produitSelectionne || !questionSaisie){
+                    return;
+                }
+                const donneesFormulaire = new FormData(form);
+                form.dataset.submitting = "true";
+                preparerZoneReponse(produitSelectionne);
+                demarrerChargement();
+                try{
+                    const url = form.dataset.streamUrl;
+                    if (!url){
+                        throw new Error("L'adresse du service de streaming est introuvable.");
+                    }
+                    const reponse = await fetch(url, {
+                        method: "POST",
+                        headers:{
+                            "X-CSRFToken": donneesFormulaire.get("csrfmiddlewaretoken"),
+                            "Accept": "text/event-stream"
+                        },
+                        body: donneesFormulaire,
+                        credentials: "same-origin"
+                    });
+                    if(!reponse.ok){
+                        let message = "Le service de conseil est momentanément indisponible.";
+                        try{
+                            const erreur = await reponse.json();
+                            if(erreur.erreur){
+                                message = erreur.erreur
+                            }
+                        } catch (e){
+
+                        }
+                        throw new Error(message);
+                    }
+                    const contentType = reponse.headers.get("content-type") || "";
+                    if(!contentType.includes("text/event-stream")){
+                        throw new Error("Le serveur n'a pas retourné un flux SSE valide.");
+                    }
+                    await lireFlux(reponse);
+                } catch(erreur){
+                    console.error("Erreur pendant le streaming :", erreur);
+                    afficherErreur(erreur.message || "Une erreur est survenue. Veuillez réessayer.");
+                }finally{
+                    arreterChargement();
+                    form.dataset.submitting = "false";
+                }
             });
         });
     </script>
