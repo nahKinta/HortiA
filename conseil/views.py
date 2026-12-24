@@ -1,5 +1,8 @@
 from django.shortcuts import render,redirect,get_object_or_404
 from django.http import JsonResponse
+from django.http import StreamingHttpResponse
+from django.views.decorators.http import require_POST
+from .services import demander_conseil_public_stream
 from .services import demander_conseil
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
@@ -8,6 +11,7 @@ from conseil.models import Profil
 from conseil.models import Consultation
 from conseil.models import Conversation
 import requests
+import json
 from django.contrib.auth.models import User
 from django.utils import timezone
 from itertools import groupby
@@ -68,6 +72,49 @@ def accueil(request):
             except requests.RequestException:
                 contexte['erreur'] = 'Service de conseil momentanement indisponible.'           
     return render(request,'conseil/accueil.html', contexte)
+
+# page index de test pour le streaming
+@require_POST
+def conseil_public_stream(request):
+    question = request.POST.get('question', '').strip()
+    produit = request.POST.get('produit', '').strip()
+    # validation donnees
+    if produit not in produits_disponible:
+        return JsonResponse({'erreur':'Selectionne un produit valide'}, status=400)
+    if not question:
+        return JsonResponse({'erreur':'Veuillez saisir votre question'}, status=400)
+    # connexion a fastapi
+    try:
+        reponse_api = demander_conseil_public_stream(question = question, produit = produit)
+    except requests.RequestException as e:
+        print(f"Erreur lors de la connexion à l'API: {e}")
+        return JsonResponse({'erreur':'Service de conseil momentanement indisponible.'}, status=503)
+    # relaie des fragments vers le navigateur
+    def generer_flux_django():
+        try:
+            for ligne in reponse_api.iter_lines(chunk_size=1, decode_unicode=False):
+                    yield ligne + b'\n'
+        except requests.RequestException as e:
+            print(f"Erreur pendant le streaming: {e}")
+            erreur={
+                'type':'error',
+                'message':'La connexion au service de conseil a échoué.'
+            }
+            yield(f"data: {json.dumps(erreur, ensure_ascii=False)}\n\n".encode('utf-8'))
+        finally:
+            reponse_api.close()
+    response = StreamingHttpResponse(generer_flux_django(), content_type='text/event-stream; charset=utf-8')
+    response['Cache-Control'] = 'no-cache'
+    response['X-Accel-Buffering'] = 'no'    
+    return response
+
+# MaliMonde
+def mali_monde(request):
+    return render(request, 'conseil/malimonde.html')
+
+# Savoir faire
+def inspiration(request):
+    return render(request, 'conseil/inspiration.html')
 
 # page inscription
 def inscription(request):

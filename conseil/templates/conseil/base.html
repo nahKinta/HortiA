@@ -50,12 +50,30 @@
                             <span>Accueil</span>
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link advisor-nav-link"
+                           href="{% url 'conseil:malimonde' %}">
+                            <span>MaliMonde</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link advisor-nav-link"
+                           href="{% url 'conseil:inspiration' %}">
+                            <span>Inspiration</span>
+                        </a>
+                    </li>
                     {% if user.is_authenticated %}
                         <li class="nav-item">
                             <a class="nav-link advisor-nav-link"
                                href="{% url 'conseil:dashboard' %}">
                                 <i class="bi bi-grid"></i>
                                 <span>Mon espace</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link advisor-logout-link"
+                               href="{% url 'conseil:logout' %}">
+                                <span>Déconnexion</span>
                             </a>
                         </li>
                         <li class="nav-item advisor-user-item">
@@ -68,20 +86,12 @@
                                 </span>
                             </span>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link advisor-logout-link"
-                               href="{% url 'conseil:logout' %}">
-                                <i class="bi bi-box-arrow-right"></i>
-                                <span>Déconnexion</span>
-                            </a>
-                        </li>
                     {% else %}
                         <li class="nav-item">
                             <a class="nav-link advisor-login-link"
                                href="{% url 'conseil:login' %}">
                                 <i class="bi bi-person"></i>
                                 <span>Connexion</span>
-                                <i class="bi bi-arrow-up-right"></i>
                             </a>
                         </li>
                     {% endif %}

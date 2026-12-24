@@ -114,8 +114,8 @@ body {
     border-radius: 11px;
 
     color: #607264 !important;
-    font-size: 0.85rem;
-    font-weight: 650;
+    font-size: 1rem;
+    font-weight: 600;
 
     transition:
         color 0.2s ease,
@@ -151,12 +151,12 @@ body {
 
     background: #fff;
     color: #7b897d;
-    font-size: 0.74rem;
+    font-size: 1rem;
 }
 
 .advisor-user-greeting strong {
     color: #385842;
-    font-weight: 800;
+    font-weight: 650;
 }
 
 .advisor-user-avatar {
@@ -187,8 +187,8 @@ body {
     background: var(--advisor-green);
     color: white !important;
 
-    font-size: 0.84rem;
-    font-weight: 800;
+    font-size: 1rem;
+    font-weight: 650;
 
     transition:
         background 0.2s ease,
@@ -217,12 +217,13 @@ body {
     border-radius: 11px;
 
     color: #7c8177 !important;
-    font-size: 0.81rem;
+    font-size: 1rem;
+    font-weight: 600;
 }
 
 .advisor-logout-link:hover {
-    background: #f8eeea;
-    color: #a34c3c !important;
+    background: #edf4e8;
+    color: var(--advisor-green-dark) !important;
 }
 
 .advisor-toggler {
